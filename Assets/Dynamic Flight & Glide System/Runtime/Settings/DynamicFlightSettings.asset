@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f90dafe14e12d75469e64692a83267ea, type: 3}
+  m_Name: DynamicFlightSettings
+  m_EditorClassIdentifier: 
+  walkSpeed: 7
+  flySpeed: 12
+  maxFlySpeed: 25
+  flyAccelerationRate: 1.5
+  smoothAcceleration: 6
+  smoothDeceleration: 5
+  gravityMultiplier: 0.4
+  turnSpeed: 7
+  jumpLiftForce: 6
+  jumpHoldForce: 2
+  jumpHoldTime: 0.35
+  groundCheckDistance: 0.67
+  raySpread: 0.75
+  hoverAmplitude: 2.63
+  hoverFrequency: 4.07
+  hoverSmoothness: 2
+  cameraTiltIntensity: 30
+  cameraTiltSmoothness: 4
+  maxTiltSpeed: 6
+  cameraOffset: {x: -1.5, y: 2, z: -3}
+  followDistance: 8.16
+  followHeight: 2
+  followSmoothness: 5
+  cameraSensitivity: 10
+  rotationSmooth: 10
+  positionSmooth: 8
+  pitchMin: -30
+  pitchMax: 60
+  targetLookHeight: 1.5
+  maxRollAngle: 20
+  rollSmoothness: 3
+  pitchSensitivity: 0.15
+  pitchSmoothness: 3
+  baseFOV: 70
+  flyFOV: 85
+  fovSpeedInfluence: 1
+  fovSmoothness: 7
+  maxFOV: 90
+  bobFrequency: 1.5
+  bobAmplitude: 0.15
+  enableAirFlowParticles: 1
+  baseAirVolume: 0.2
+  glideBoost: 0.5
+  flapVolume: 0.7
