@@ -129,17 +129,17 @@
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ShapeBuilder.LastSize.Cube",
-                "value": "{\"m_Value\":{\"x\":0.20122721791267396,\"y\":0.3321266174316406,\"z\":0.4632258415222168}}"
+                "value": "{\"m_Value\":{\"x\":3.1718616485595705,\"y\":0.39993637800216677,\"z\":-1.7403450012207032}}"
             },
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ShapeBuilder.LastSize.Cone",
-                "value": "{\"m_Value\":{\"x\":0.3587854504585266,\"y\":0.5557684898376465,\"z\":0.41382312774658205}}"
+                "value": "{\"m_Value\":{\"x\":-0.7513284683227539,\"y\":0.6608781814575195,\"z\":-0.8903589248657227}}"
             },
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ShapeBuilder.LastSize.Sphere",
-                "value": "{\"m_Value\":{\"x\":0.18876785039901734,\"y\":0.39169955253601076,\"z\":0.23275136947631837}}"
+                "value": "{\"m_Value\":{\"x\":1.5693933963775635,\"y\":1.427699327468872,\"z\":-1.2302398681640626}}"
             },
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
