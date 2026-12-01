@@ -54,7 +54,7 @@ PrefabInstance:
     - target: {fileID: 6430977978523134267, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
         type: 3}
       propertyPath: height
-      value: 0.25
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6430977978523134267, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
         type: 3}
@@ -64,12 +64,12 @@ PrefabInstance:
     - target: {fileID: 6430977978523134267, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
         type: 3}
       propertyPath: distance
-      value: 1.25
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 6430977978523134267, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
         type: 3}
       propertyPath: sensitivity
-      value: 25
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6430977978523134267, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
         type: 3}
@@ -151,6 +151,21 @@ PrefabInstance:
       propertyPath: birdTarget
       value: 
       objectReference: {fileID: 6728933704530916582}
+    - target: {fileID: 7485125896477808532, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
+        type: 3}
+      propertyPath: rollSmoothness
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7485125896477808532, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
+        type: 3}
+      propertyPath: pitchSmoothness
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7485125896477808532, guid: 1603c9e4a03cfa94c8bb79cc2bbad5df,
+        type: 3}
+      propertyPath: followSmoothness
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -248,12 +263,27 @@ PrefabInstance:
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
       propertyPath: flySpeed
-      value: 6
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
       propertyPath: walkSpeed
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      propertyPath: maxFlySpeed
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      propertyPath: jumpHoldForce
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      propertyPath: jumpLiftForce
+      value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
@@ -264,6 +294,16 @@ PrefabInstance:
         type: 3}
       propertyPath: hoverFrequency
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      propertyPath: flyAccelerationRate
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      propertyPath: groundCheckDistance
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 9110197443253956263, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
