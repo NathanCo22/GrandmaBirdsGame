@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: caae1bdf3820f8c498a7024c8a177526
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/URP/Decal/Decal Parallax Bidirectional
+    Projector Label.prefab
+  uploadId: 1021896

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 887d40d57b4706245834eb809dc171bb
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/URP/Decal/Decal Parallax Bidirectional
+    Panel Projector.prefab
+  uploadId: 1021896

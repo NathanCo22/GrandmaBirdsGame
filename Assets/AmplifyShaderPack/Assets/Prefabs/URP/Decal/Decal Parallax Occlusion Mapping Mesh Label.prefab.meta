@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 834150203a43e334ea3e6ed9e5ab5a34
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/URP/Decal/Decal Parallax Occlusion
+    Mapping Mesh Label.prefab
+  uploadId: 1021896

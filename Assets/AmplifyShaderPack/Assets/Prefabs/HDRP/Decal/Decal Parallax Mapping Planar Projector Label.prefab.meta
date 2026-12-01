@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 0e9eba12306538c4cb38dd7f3bdeed3a
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/HDRP/Decal/Decal Parallax Mapping
+    Planar Projector Label.prefab
+  uploadId: 1021896

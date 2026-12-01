@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78b2425a2284af743826c689403a4924, type: 3}
+  m_Name: Terrain 4 Layer BasePass
+  m_EditorClassIdentifier: 
+  m_functionInfo: "// Made with Amplify Shader Editor v1.9.9.14\n// Available at
+    the Unity Asset Store - http://u3d.as/y3X \n/*ASEBEGIN\nVersion=19914\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":94,\"pos\":[-1544.785,-1079.201],\"params\":[\"Inherit\",\"False\",\"589.0223\",\"257.0592\",\"_Color
+    (\\\"Main Color\\\", Color) = (1,1,1,1)\",\"3\",\"132\",\"131\",\"130\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":95,\"pos\":[-1544.785,-1367.201],\"params\":[\"Inherit\",\"False\",\"590.1609\",\"263.3945\",\"_SpecColor
+    (\\\"Specular Color\\\", Color) = (0.5, 0.5, 0.5, 1)\",\"3\",\"136\",\"135\",\"127\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":96,\"pos\":[-2616.785,568.7991],\"params\":[\"Inherit\",\"False\",\"901.2057\",\"383.1604\",\"Vertex
+    Tangents\",\"5\",\"104\",\"103\",\"102\",\"101\",\"92\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":97,\"pos\":[-2616.785,184.7991],\"params\":[\"Inherit\",\"False\",\"899.9009\",\"360.7447\",\"Vertex
+    Tangents\",\"5\",\"108\",\"107\",\"106\",\"105\",\"91\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":98,\"pos\":[-2600.785,-695.2009],\"params\":[\"Inherit\",\"False\",\"130.5\",\"130\",\"TecCoord\",\"1\",\"116\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":99,\"pos\":[-2600.785,-263.2009],\"params\":[\"Inherit\",\"False\",\"130.5\",\"130\",\"TecCoord\",\"1\",\"120\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":100,\"pos\":[-656,-576],\"params\":[\"Inherit\",\"False\",\"1066.008\",\"606.6229\",\"[HideInInspector][NoScaleOffset]_TerrainHolesTexture(\\\"Holes
+    Map (RGB)\\\", 2D) = \\\"white\\\" {}\",\"9\",\"153\",\"152\",\"151\",\"150\",\"149\",\"148\",\"140\",\"139\",\"137\",\"\",\"0,0,0,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":125,\"pos\":[-2871.452,-487.2009],\"params\":[\"Inherit\",\"False\",\"196.6666\",\"126\",\"_MainTex\",\"\",\"0,0,0,1\",\"\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":126,\"pos\":[-2872.785,-71.20087],\"params\":[\"Inherit\",\"False\",\"196.6666\",\"126\",\"_MetallicTex\",\"\",\"0,0,0,1\",\"\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":127,\"pos\":[-1528.785,-1319.201],\"params\":[\"Inherit\",\"False\",\"142.1909\",\"120.1633\",\"Specular
+    Color\",\"\",\"0,0,0,1\",\"\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":130,\"pos\":[-1528.785,-1031.201],\"params\":[\"Inherit\",\"False\",\"142.1909\",\"120.1633\",\"Main
+    Color\",\"\",\"0,0,0,1\",\"used in fallback on old cards\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":137,\"pos\":[-16,-320],\"params\":[\"Inherit\",\"False\",\"376.1325\",\"121\",\"#ifdef
+    _ALPHATEST_ON\",\"\",\"0,0,0,1\",\"float hole = tex2D(_TerrainHolesTexture, uv).r;\\nclip(hole
+    == 0.0005f ? -1 : 1);\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":138,\"pos\":[-24.78528,56.79913],\"params\":[\"Inherit\",\"False\",\"601.392\",\"438.1022\",\"Alpha
+    / Alpha Clip\",\"\",\"0,0,0,1\",\"(hole, 0.5);\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":139,\"pos\":[-624,-128],\"params\":[\"Inherit\",\"False\",\"224.3698\",\"106.5446\",\"Holes
+    Map\",\"\",\"0,0,0,1\",\"white\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StickyNoteNode,
+    AmplifyShaderEditor\",\"id\":140,\"pos\":[-352,-112],\"params\":[\"Inherit\",\"False\",\"258.5989\",\"104.6638\",\"float
+    epsilon = 0.0005f \",\"\",\"0,0,0,1\",\"Fixes bug where compression is enabled
+    and 0 isn't actually 0 but low like 1/2047. (UUM-61913)\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.Vector3Node,
+    AmplifyShaderEditor\",\"id\":101,\"pos\":[-2520.785,776.7991],\"params\":[\"Inherit\",\"False\",\"Constant\",\"_Vector8\",\"Vector
+    7\",\"234\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0,0,1\",\"0,0,0\",\"0\",\"4\",\"FLOAT3\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\"]}\n{\"type\":\"AmplifyShaderEditor.NormalVertexDataNode,
+    AmplifyShaderEditor\",\"id\":102,\"pos\":[-2520.785,632.7991],\"params\":[\"Inherit\",\"False\",\"0\",\"5\",\"FLOAT3\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\"]}\n{\"type\":\"AmplifyShaderEditor.CrossProductOpNode,
+    AmplifyShaderEditor\",\"id\":103,\"pos\":[-2312.785,632.7991],\"params\":[\"Inherit\",\"False\",\"2\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.DynamicAppendNode,
+    AmplifyShaderEditor\",\"id\":104,\"pos\":[-2152.785,632.7991],\"params\":[\"Inherit\",\"False\",\"FLOAT4\",\"4\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"-1\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CustomExpressionNode,
+    AmplifyShaderEditor\",\"id\":105,\"pos\":[-2552.785,264.7991],\"params\":[\"Float\",\"False\",\"v.tangent.xyz
+    = cross ( v.normal, float3( 0, 0, 1 ) );\\nv.tangent.w = -1;\",\"1\",\"Call\",\"0\",\"CalculateTangentsStandard\",\"True\",\"False\",\"0\",\"\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":106,\"pos\":[-2296.785,264.7991],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionSwitchByPipeline,
+    AmplifyShaderEditor\",\"id\":107,\"pos\":[-2136.785,280.7991],\"params\":[\"Inherit\",\"False\",\"4\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"3\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0,0,0\",\"False\",\"2\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NormalVertexDataNode,
+    AmplifyShaderEditor\",\"id\":108,\"pos\":[-2488.785,344.7991],\"params\":[\"Inherit\",\"False\",\"0\",\"5\",\"FLOAT3\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":109,\"pos\":[-1880.785,-423.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"SAMPLERSTATE\",\"\",\"False\",\"1\",\"SAMPLERSTATE\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SamplerNode,
+    AmplifyShaderEditor\",\"id\":110,\"pos\":[-1800.785,-487.2009],\"params\":[\"Inherit\",\"True\",\"Property\",\"_TextureSample4\",\"Texture
+    Sample 4\",\"10\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"-1\",\"None\",\"None\",\"True\",\"0\",\"False\",\"white\",\"Auto\",\"False\",\"Object\",\"-1\",\"Auto\",\"Texture2D\",\"False\",\"8\",\"0\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT2\",\"0,0\",\"False\",\"4\",\"FLOAT2\",\"0,0\",\"False\",\"5\",\"FLOAT\",\"1\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"SAMPLERSTATE\",\"\",\"False\",\"6\",\"COLOR\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\",\"FLOAT3\",\"5\"]}\n{\"type\":\"AmplifyShaderEditor.SamplerNode,
+    AmplifyShaderEditor\",\"id\":111,\"pos\":[-1800.785,-71.20087],\"params\":[\"Inherit\",\"True\",\"Property\",\"_TextureSample0\",\"Texture
+    Sample 0\",\"4\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"-1\",\"None\",\"None\",\"True\",\"0\",\"False\",\"white\",\"Auto\",\"False\",\"Object\",\"-1\",\"Auto\",\"Texture2D\",\"False\",\"8\",\"0\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT2\",\"0,0\",\"False\",\"4\",\"FLOAT2\",\"0,0\",\"False\",\"5\",\"FLOAT\",\"1\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"SAMPLERSTATE\",\"\",\"False\",\"6\",\"COLOR\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\",\"FLOAT3\",\"5\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":112,\"pos\":[-1864.785,-7.200867],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"SAMPLERSTATE\",\"\",\"False\",\"1\",\"SAMPLERSTATE\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.TextureTransformNode,
+    AmplifyShaderEditor\",\"id\":113,\"pos\":[-2360.785,-583.2009],\"params\":[\"Inherit\",\"False\",\"-1\",\"False\",\"\",\"1\",\"0\",\"SAMPLER2D\",\"\",\"False\",\"2\",\"FLOAT2\",\"0\",\"FLOAT2\",\"1\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":114,\"pos\":[-2136.785,-647.2009],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":115,\"pos\":[-1976.785,-583.2009],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RelayNode,
+    AmplifyShaderEditor\",\"id\":116,\"pos\":[-2584.785,-647.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.TextureTransformNode,
+    AmplifyShaderEditor\",\"id\":117,\"pos\":[-2344.785,-151.2009],\"params\":[\"Inherit\",\"False\",\"-1\",\"False\",\"\",\"1\",\"0\",\"SAMPLER2D\",\"\",\"False\",\"2\",\"FLOAT2\",\"0\",\"FLOAT2\",\"1\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":118,\"pos\":[-2120.785,-215.2009],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":119,\"pos\":[-1960.785,-151.2009],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RelayNode,
+    AmplifyShaderEditor\",\"id\":120,\"pos\":[-2584.785,-215.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":121,\"pos\":[-2664.785,-231.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":122,\"pos\":[-2664.785,-583.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.TexCoordVertexDataNode,
+    AmplifyShaderEditor\",\"id\":123,\"pos\":[-2872.785,-647.2009],\"params\":[\"Inherit\",\"False\",\"0\",\"2\",\"0\",\"5\",\"FLOAT2\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\"]}\n{\"type\":\"AmplifyShaderEditor.SwizzleNode,
+    AmplifyShaderEditor\",\"id\":124,\"pos\":[-1480.785,-487.2009],\"params\":[\"Inherit\",\"False\",\"FLOAT3\",\"0\",\"1\",\"2\",\"3\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.TexturePropertyNode,
+    AmplifyShaderEditor\",\"id\":128,\"pos\":[-2600.785,-487.2009],\"params\":[\"Inherit\",\"True\",\"Property\",\"_MainTex\",\"_MainTex\",\"1\",\"0\",\"Create\",\"False\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"None\",\"None\",\"False\",\"white\",\"Auto\",\"Texture2D\",\"False\",\"-1\",\"0\",\"2\",\"SAMPLER2D\",\"0\",\"SAMPLERSTATE\",\"1\"]}\n{\"type\":\"AmplifyShaderEditor.TexturePropertyNode,
+    AmplifyShaderEditor\",\"id\":129,\"pos\":[-2600.785,-71.20087],\"params\":[\"Inherit\",\"True\",\"Property\",\"_MetallicTex\",\"_MetallicTex\",\"2\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"None\",\"None\",\"False\",\"white\",\"Auto\",\"Texture2D\",\"False\",\"-1\",\"0\",\"2\",\"SAMPLER2D\",\"0\",\"SAMPLERSTATE\",\"1\"]}\n{\"type\":\"AmplifyShaderEditor.ColorNode,
+    AmplifyShaderEditor\",\"id\":131,\"pos\":[-1368.785,-1031.201],\"params\":[\"Half\",\"False\",\"Property\",\"_Color\",\"Main
+    Color\",\"0\",\"0\",\"Create\",\"False\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"1,1,1,1\",\"1,1,1,1\",\"False\",\"True\",\"0\",\"6\",\"COLOR\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\",\"FLOAT3\",\"5\"]}\n{\"type\":\"AmplifyShaderEditor.SwizzleNode,
+    AmplifyShaderEditor\",\"id\":132,\"pos\":[-1128.785,-1031.201],\"params\":[\"Inherit\",\"False\",\"FLOAT3\",\"0\",\"1\",\"2\",\"3\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":133,\"pos\":[-920.7853,-951.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":134,\"pos\":[-1048.785,-407.2009],\"params\":[\"Inherit\",\"False\",\"Constant\",\"_Float0\",\"Float
+    0\",\"3\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"1\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.ColorNode,
+    AmplifyShaderEditor\",\"id\":135,\"pos\":[-1368.785,-1319.201],\"params\":[\"Inherit\",\"False\",\"Property\",\"_SpecColor\",\"Specular
+    Color\",\"4\",\"0\",\"Create\",\"False\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0.5,0.5,0.5,1\",\"0,0,0,0\",\"True\",\"True\",\"0\",\"6\",\"COLOR\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\",\"FLOAT3\",\"5\"]}\n{\"type\":\"AmplifyShaderEditor.SwizzleNode,
+    AmplifyShaderEditor\",\"id\":136,\"pos\":[-1144.785,-1319.201],\"params\":[\"Inherit\",\"False\",\"FLOAT3\",\"0\",\"1\",\"2\",\"3\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.LerpOp,
+    AmplifyShaderEditor\",\"id\":141,\"pos\":[-856.7853,-519.2009],\"params\":[\"Inherit\",\"False\",\"3\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0,0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":142,\"pos\":[-904.7853,-535.2009],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SamplerNode,
+    AmplifyShaderEditor\",\"id\":148,\"pos\":[-352,-320],\"params\":[\"Inherit\",\"True\",\"Property\",\"_TextureSample12\",\"Texture
+    Sample 4\",\"284\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"-1\",\"None\",\"None\",\"True\",\"0\",\"False\",\"white\",\"Auto\",\"False\",\"Object\",\"-1\",\"Auto\",\"Texture2D\",\"False\",\"8\",\"0\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT2\",\"0,0\",\"False\",\"4\",\"FLOAT2\",\"0,0\",\"False\",\"5\",\"FLOAT\",\"1\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"SAMPLERSTATE\",\"\",\"False\",\"6\",\"COLOR\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\",\"FLOAT\",\"3\",\"FLOAT\",\"4\",\"FLOAT3\",\"5\"]}\n{\"type\":\"AmplifyShaderEditor.RelayNode,
+    AmplifyShaderEditor\",\"id\":149,\"pos\":[-176,-512],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionSwitch,
+    AmplifyShaderEditor\",\"id\":150,\"pos\":[176,-512],\"params\":[\"Inherit\",\"False\",\"Enable
+    Holes\",\"True\",\"1\",\"2\",\"1\",\"In 0\",\"In 1\",\"Object\",\"-1\",\"20\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0,0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"4\",\"FLOAT\",\"0\",\"False\",\"5\",\"FLOAT\",\"0\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"FLOAT\",\"0\",\"False\",\"8\",\"FLOAT\",\"0\",\"False\",\"9\",\"FLOAT\",\"0\",\"False\",\"10\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT\",\"0\",\"False\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"14\",\"FLOAT\",\"0\",\"False\",\"15\",\"FLOAT\",\"0\",\"False\",\"16\",\"FLOAT\",\"0\",\"False\",\"17\",\"FLOAT\",\"0\",\"False\",\"18\",\"FLOAT\",\"0\",\"False\",\"19\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":151,\"pos\":[-64,-256],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CustomExpressionNode,
+    AmplifyShaderEditor\",\"id\":152,\"pos\":[-32,-448],\"params\":[\"Inherit\",\"False\",\"#ifdef
+    _ALPHATEST_ON\\n\\tclip(Hole == 0.0005f? -1 : 1);\\n#endif\",\"1\",\"Call\",\"1\",\"True\",\"Hole\",\"FLOAT\",\"0\",\"In\",\"\",\"Inherit\",\"False\",\"ClipHoles\",\"False\",\"False\",\"0\",\"\",\"False\",\"2\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.TexturePropertyNode,
+    AmplifyShaderEditor\",\"id\":153,\"pos\":[-624,-320],\"params\":[\"Inherit\",\"True\",\"Property\",\"_TerrainHolesTexture\",\"_TerrainHolesTexture\",\"3\",\"2\",\"[HideInInspector]\",\"[NoScaleOffset]\",\"Create\",\"False\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"None\",\"None\",\"False\",\"white\",\"Auto\",\"Texture2D\",\"False\",\"-1\",\"0\",\"2\",\"SAMPLER2D\",\"0\",\"SAMPLERSTATE\",\"1\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionSwitch,
+    AmplifyShaderEditor\",\"id\":154,\"pos\":[183.2147,216.7991],\"params\":[\"Inherit\",\"False\",\"Option\",\"False\",\"1\",\"2\",\"1\",\"In
+    0\",\"In 1\",\"Instance\",\"150\",\"20\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"4\",\"FLOAT\",\"0\",\"False\",\"5\",\"FLOAT\",\"0\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"FLOAT\",\"0\",\"False\",\"8\",\"FLOAT\",\"0\",\"False\",\"9\",\"FLOAT\",\"0\",\"False\",\"10\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT\",\"0\",\"False\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"14\",\"FLOAT\",\"0\",\"False\",\"15\",\"FLOAT\",\"0\",\"False\",\"16\",\"FLOAT\",\"0\",\"False\",\"17\",\"FLOAT\",\"0\",\"False\",\"18\",\"FLOAT\",\"0\",\"False\",\"19\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionSwitch,
+    AmplifyShaderEditor\",\"id\":155,\"pos\":[183.2147,344.7991],\"params\":[\"Inherit\",\"False\",\"Option\",\"False\",\"1\",\"2\",\"1\",\"In
+    0\",\"In 1\",\"Instance\",\"150\",\"20\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"4\",\"FLOAT\",\"0\",\"False\",\"5\",\"FLOAT\",\"0\",\"False\",\"6\",\"FLOAT\",\"0\",\"False\",\"7\",\"FLOAT\",\"0\",\"False\",\"8\",\"FLOAT\",\"0\",\"False\",\"9\",\"FLOAT\",\"0\",\"False\",\"10\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT\",\"0\",\"False\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"14\",\"FLOAT\",\"0\",\"False\",\"15\",\"FLOAT\",\"0\",\"False\",\"16\",\"FLOAT\",\"0\",\"False\",\"17\",\"FLOAT\",\"0\",\"False\",\"18\",\"FLOAT\",\"0\",\"False\",\"19\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.WireNode,
+    AmplifyShaderEditor\",\"id\":156,\"pos\":[-72.78528,312.7991],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":157,\"pos\":[7.214722,168.7991],\"params\":[\"Inherit\",\"False\",\"Constant\",\"_Float11\",\"Float
+    11\",\"89\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"1\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":158,\"pos\":[7.214722,248.7991],\"params\":[\"Inherit\",\"False\",\"Constant\",\"_Float10\",\"Float
+    1\",\"183\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0.5\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.OneMinusNode,
+    AmplifyShaderEditor\",\"id\":159,\"pos\":[7.214722,344.7991],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":146,\"pos\":[-1464.785,72.79913],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Occlusion\",\"3\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":161,\"pos\":[407.2147,344.7991],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Alpha
+    Clip\",\"5\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":162,\"pos\":[423.2147,216.7991],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Alpha\",\"4\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":58,\"pos\":[448,-512],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Base
+    Color\",\"0\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":92,\"pos\":[-1968,640],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Vertex
+    Tangents\",\"7\",\"False\",\"1\",\"0\",\"FLOAT4\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":91,\"pos\":[-1904,288],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Vertex
+    Normals\",\"6\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":52,\"pos\":[-1488,-352],\"params\":[\"Inherit\",\"False\",\"False\",\"-1\",\"Smoothness\",\"2\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":51,\"pos\":[-1472,-16],\"params\":[\"Inherit\",\"False\",\"True\",\"-1\",\"Metallic\",\"1\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"wire\":[103,0,102,0]}\n{\"wire\":[103,1,101,0]}\n{\"wire\":[104,0,103,0]}\n{\"wire\":[106,0,105,0]}\n{\"wire\":[106,1,108,0]}\n{\"wire\":[107,0,106,0]}\n{\"wire\":[107,3,106,0]}\n{\"wire\":[107,1,108,0]}\n{\"wire\":[107,2,108,0]}\n{\"wire\":[109,0,128,1]}\n{\"wire\":[110,0,128,0]}\n{\"wire\":[110,1,115,0]}\n{\"wire\":[110,7,109,0]}\n{\"wire\":[111,0,129,0]}\n{\"wire\":[111,1,119,0]}\n{\"wire\":[111,7,112,0]}\n{\"wire\":[112,0,129,1]}\n{\"wire\":[113,0,128,0]}\n{\"wire\":[114,0,116,0]}\n{\"wire\":[114,1,113,0]}\n{\"wire\":[115,0,114,0]}\n{\"wire\":[115,1,113,1]}\n{\"wire\":[116,0,123,0]}\n{\"wire\":[117,0,129,0]}\n{\"wire\":[118,0,120,0]}\n{\"wire\":[118,1,117,0]}\n{\"wire\":[119,0,118,0]}\n{\"wire\":[119,1,117,1]}\n{\"wire\":[120,0,121,0]}\n{\"wire\":[121,0,122,0]}\n{\"wire\":[122,0,123,0]}\n{\"wire\":[124,0,110,0]}\n{\"wire\":[132,0,131,0]}\n{\"wire\":[133,0,132,0]}\n{\"wire\":[136,0,135,0]}\n{\"wire\":[141,0,142,0]}\n{\"wire\":[141,1,124,0]}\n{\"wire\":[141,2,134,0]}\n{\"wire\":[142,0,133,0]}\n{\"wire\":[148,0,153,0]}\n{\"wire\":[148,7,153,1]}\n{\"wire\":[149,0,141,0]}\n{\"wire\":[150,0,149,0]}\n{\"wire\":[150,1,152,0]}\n{\"wire\":[151,0,148,0]}\n{\"wire\":[152,0,149,0]}\n{\"wire\":[152,1,148,1]}\n{\"wire\":[154,0,157,0]}\n{\"wire\":[154,1,158,0]}\n{\"wire\":[155,0,157,0]}\n{\"wire\":[155,1,159,0]}\n{\"wire\":[156,0,151,0]}\n{\"wire\":[159,0,156,0]}\n{\"wire\":[146,0,111,2]}\n{\"wire\":[161,0,155,0]}\n{\"wire\":[162,0,154,0]}\n{\"wire\":[58,0,150,0]}\n{\"wire\":[92,0,104,0]}\n{\"wire\":[91,0,107,0]}\n{\"wire\":[52,0,110,4]}\n{\"wire\":[51,0,111,1]}\nASEEND*/\n//CHKSM=0A8815D857C307F0490F4262D2841DDC823ED615"
+  m_functionName: 
+  m_description: 'Amplify Shader Pack Example
+
+    *BIRP
+
+    *URP'
+  m_additionalIncludes:
+    m_additionalIncludes: []
+    m_outsideIncludes: []
+  m_additionalPragmas:
+    m_additionalPragmas: []
+    m_outsidePragmas: []
+  m_additionalDirectives:
+    m_validData: 0
+    m_isDirty: 0
+    m_moduleName: ' Additional Directives'
+    m_independentModule: 1
+    m_customEdited: 0
+    m_additionalDirectives: []
+    m_shaderFunctionDirectives: []
+    m_nativeDirectives: []
+    m_nativeDirectivesIndex: -1
+    m_nativeDirectivesFoldout: 0
+    m_directivesSaveItems: []
+    m_versionMaxExclusive: 1
+  m_nodeCategory: 0
+  m_headerStyle: 2
+  m_headerColor: {r: 0.7647059, g: 0.30588236, b: 0, a: 1}
+  m_customNodeCategory: Amplify Shader Pack
+  m_previewPosition: 0
+  m_hidden: 0
+  m_url: 

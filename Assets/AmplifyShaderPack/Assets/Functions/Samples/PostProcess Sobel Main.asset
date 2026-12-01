@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78b2425a2284af743826c689403a4924, type: 3}
+  m_Name: PostProcess Sobel Main
+  m_EditorClassIdentifier: 
+  m_functionInfo: "// Made with Amplify Shader Editor v1.9.9.14\n// Available at
+    the Unity Asset Store - http://u3d.as/y3X \n/*ASEBEGIN\nVersion=19914\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":114,\"pos\":[-1194.796,-573.1996],\"params\":[\"Inherit\",\"False\",\"873.0001\",\"357.2\",\"Top
+    Left\",\"5\",\"172\",\"148\",\"139\",\"166\",\"157\",\"Top Left\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":119,\"pos\":[-1193.293,932.6716],\"params\":[\"Inherit\",\"False\",\"879.4\",\"340.4001\",\"Bottom\",\"5\",\"176\",\"152\",\"143\",\"169\",\"33\",\"Bottom\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":124,\"pos\":[-263.1313,-537.6378],\"params\":[\"Inherit\",\"False\",\"1548.802\",\"735.6005\",\"X\",\"14\",\"134\",\"133\",\"81\",\"180\",\"183\",\"83\",\"84\",\"85\",\"80\",\"182\",\"190\",\"189\",\"187\",\"107\",\"X\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":192,\"pos\":[-2272.307,758.2275],\"params\":[\"Inherit\",\"False\",\"774.647\",\"975.6824\",\"Setup
+    Getters\",\"12\",\"3\",\"2\",\"22\",\"1\",\"21\",\"165\",\"147\",\"138\",\"156\",\"164\",\"160\",\"4\",\"Setup
+    Getters\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":123,\"pos\":[-222.4309,264.9632],\"params\":[\"Inherit\",\"False\",\"1485.5\",\"696.699\",\"Y\",\"14\",\"109\",\"137\",\"135\",\"191\",\"100\",\"186\",\"184\",\"188\",\"185\",\"181\",\"97\",\"96\",\"101\",\"99\",\"Y\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":115,\"pos\":[-1188.797,-196.9014],\"params\":[\"Inherit\",\"False\",\"858.9\",\"344.0001\",\"Left\",\"5\",\"173\",\"149\",\"140\",\"60\",\"158\",\"Left\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":120,\"pos\":[-1202.489,1299.398],\"params\":[\"Inherit\",\"False\",\"898.9001\",\"340.5999\",\"Top
+    Right\",\"5\",\"177\",\"153\",\"144\",\"170\",\"161\",\"Top Right\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":121,\"pos\":[-1200.811,1666.522],\"params\":[\"Inherit\",\"False\",\"901.6\",\"339.8\",\"Right\",\"5\",\"178\",\"154\",\"145\",\"70\",\"162\",\"Right\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":122,\"pos\":[-1193.299,2024],\"params\":[\"Inherit\",\"False\",\"888.0201\",\"357.5313\",\"Bottom
+    Right\",\"5\",\"179\",\"155\",\"146\",\"171\",\"163\",\"Bottom Right\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":117,\"pos\":[-1190.868,160.2888],\"params\":[\"Inherit\",\"False\",\"862.1239\",\"372.4885\",\"Bottom
+    Left\",\"5\",\"174\",\"150\",\"141\",\"167\",\"159\",\"Bottom Left\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.CommentaryNode,
+    AmplifyShaderEditor\",\"id\":118,\"pos\":[-1189.687,558.0334],\"params\":[\"Inherit\",\"False\",\"869.3\",\"340.3002\",\"Top\",\"5\",\"175\",\"151\",\"142\",\"168\",\"63\",\"Top\",\"1,1,1,1\",\"0\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":2,\"pos\":[-2222.307,1203.203],\"params\":[\"Inherit\",\"False\",\"StepX\",\"1\",\"0\",\"False\",\"\",\"\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":3,\"pos\":[-2125.295,1514.9],\"params\":[\"Inherit\",\"False\",\"StepY\",\"1\",\"1\",\"False\",\"\",\"\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":1,\"pos\":[-2143.105,931.3004],\"params\":[\"Inherit\",\"False\",\"Screen\",\"10\",\"3\",\"False\",\"\",\"\",\"1\",\"0\",\"SAMPLER2D\",\"0.0\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":21,\"pos\":[-2086.81,1144.513],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":4,\"pos\":[-2158.508,856.7979],\"params\":[\"Inherit\",\"False\",\"Center\",\"2\",\"2\",\"False\",\"\",\"\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":22,\"pos\":[-1966.801,1623.91],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":138,\"pos\":[-1986.016,808.2275],\"params\":[\"Float\",\"False\",\"localCenter\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":164,\"pos\":[-1970.059,1445.131],\"params\":[\"Float\",\"False\",\"localStepY\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":156,\"pos\":[-1928.615,1061.832],\"params\":[\"Float\",\"False\",\"localNegStepX\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":165,\"pos\":[-1756.662,1579.93],\"params\":[\"Float\",\"False\",\"localNegStepY\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":147,\"pos\":[-1959.017,893.5283],\"params\":[\"Float\",\"False\",\"localScreen\",\"-1\",\"True\",\"1\",\"0\",\"SAMPLER2D\",\"0.0\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":160,\"pos\":[-2068.912,1239.834],\"params\":[\"Float\",\"False\",\"localStepX\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":157,\"pos\":[-1166.814,-515.7673],\"params\":[\"Inherit\",\"False\",\"156\",\"localNegStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":182,\"pos\":[-116.7548,-352.1664],\"params\":[\"Inherit\",\"False\",\"173\",\"localLeft\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":181,\"pos\":[-177,329.5998],\"params\":[\"Inherit\",\"False\",\"172\",\"localTopLeft\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":188,\"pos\":[-190.5513,573.0296],\"params\":[\"Inherit\",\"False\",\"177\",\"localTopRight\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":101,\"pos\":[481.8685,576.0619],\"params\":[\"Inherit\",\"False\",\"6\",\"6\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"4\",\"FLOAT\",\"0\",\"False\",\"5\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":189,\"pos\":[-115.7997,-52.50034],\"params\":[\"Inherit\",\"False\",\"178\",\"localRight\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":190,\"pos\":[-115.7997,75.49931],\"params\":[\"Inherit\",\"False\",\"179\",\"localBottomRight\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":185,\"pos\":[-161,441.5998],\"params\":[\"Inherit\",\"False\",\"175\",\"localTop\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":187,\"pos\":[-115.7997,-148.5002],\"params\":[\"Inherit\",\"False\",\"177\",\"localTopRight\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":186,\"pos\":[-165.0006,764.8002],\"params\":[\"Inherit\",\"False\",\"176\",\"localBottom\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleDivideOpNode,
+    AmplifyShaderEditor\",\"id\":135,\"pos\":[684.2972,612.6976],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":180,\"pos\":[-115.7997,-452.5008],\"params\":[\"Inherit\",\"False\",\"172\",\"localTopLeft\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.ScaleNode,
+    AmplifyShaderEditor\",\"id\":80,\"pos\":[188.2014,-356.5002],\"params\":[\"Inherit\",\"False\",\"2\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":183,\"pos\":[-115.7997,-244.5],\"params\":[\"Inherit\",\"False\",\"174\",\"localBottomLeft\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":84,\"pos\":[172.2014,75.49931],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":83,\"pos\":[172.2014,-148.5002],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":96,\"pos\":[105.5693,327.9631],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":184,\"pos\":[-178.4518,670.734],\"params\":[\"Inherit\",\"False\",\"174\",\"localBottomLeft\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.ScaleNode,
+    AmplifyShaderEditor\",\"id\":97,\"pos\":[108.9686,421.5625],\"params\":[\"Inherit\",\"False\",\"-2\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":191,\"pos\":[-147.8483,863.5322],\"params\":[\"Inherit\",\"False\",\"179\",\"localBottomRight\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.NegateNode,
+    AmplifyShaderEditor\",\"id\":99,\"pos\":[127.3681,589.3631],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleDivideOpNode,
+    AmplifyShaderEditor\",\"id\":133,\"pos\":[940.9847,-386.1715],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SqrtOpNode,
+    AmplifyShaderEditor\",\"id\":111,\"pos\":[1478.465,163.9632],\"params\":[\"Inherit\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":134,\"pos\":[720.8864,-243.1718],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float4\",\"Float
+    4\",\"8\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"6\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":137,\"pos\":[469.7968,788.3988],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float5\",\"Float
+    5\",\"8\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"6\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":81,\"pos\":[731.8671,-442.3373],\"params\":[\"Inherit\",\"False\",\"6\",\"6\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"4\",\"FLOAT\",\"0\",\"False\",\"5\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.DynamicAppendNode,
+    AmplifyShaderEditor\",\"id\":113,\"pos\":[1651.865,130.2647],\"params\":[\"Inherit\",\"False\",\"FLOAT3\",\"4\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"3\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.ScaleNode,
+    AmplifyShaderEditor\",\"id\":100,\"pos\":[119.7679,753.0599],\"params\":[\"Inherit\",\"False\",\"2\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.ScaleNode,
+    AmplifyShaderEditor\",\"id\":85,\"pos\":[172.2014,-52.50034],\"params\":[\"Inherit\",\"False\",\"-2\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":107,\"pos\":[1106.871,-401.8369],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":110,\"pos\":[1333.865,125.6628],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":109,\"pos\":[859.9699,593.1629],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":166,\"pos\":[-1144.261,-446.667],\"params\":[\"Inherit\",\"False\",\"164\",\"localStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":139,\"pos\":[-1150.013,-373.8709],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":148,\"pos\":[-1150.615,-301.171],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":172,\"pos\":[-569.7526,-518.3664],\"params\":[\"Float\",\"False\",\"localTopLeft\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":158,\"pos\":[-1163.806,-151.3671],\"params\":[\"Inherit\",\"False\",\"156\",\"localNegStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":60,\"pos\":[-1101.654,-76.29],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float0\",\"Float
+    0\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":140,\"pos\":[-1143.009,-5.070602],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":149,\"pos\":[-1144.611,66.1292],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":159,\"pos\":[-1167.502,225.3013],\"params\":[\"Inherit\",\"False\",\"156\",\"localNegStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":167,\"pos\":[-1170.66,298.0331],\"params\":[\"Inherit\",\"False\",\"165\",\"localNegStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":141,\"pos\":[-1151.402,370.5008],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":150,\"pos\":[-1150.518,444.5295],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":63,\"pos\":[-1104.618,600.5145],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float1\",\"Float
+    1\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":168,\"pos\":[-1141.151,671.6809],\"params\":[\"Inherit\",\"False\",\"164\",\"localStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":142,\"pos\":[-1143.805,744.074],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":151,\"pos\":[-1143.707,815.7739],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":33,\"pos\":[-1094.522,977.9577],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float2\",\"Float
+    2\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":169,\"pos\":[-1153.387,1047.266],\"params\":[\"Inherit\",\"False\",\"165\",\"localNegStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":143,\"pos\":[-1132.44,1118.363],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":152,\"pos\":[-1133.442,1191.063],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":176,\"pos\":[-613.6802,979.063],\"params\":[\"Float\",\"False\",\"localBottom\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":161,\"pos\":[-1134.335,1347.394],\"params\":[\"Inherit\",\"False\",\"160\",\"localStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":170,\"pos\":[-1137.367,1415.49],\"params\":[\"Inherit\",\"False\",\"164\",\"localStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":144,\"pos\":[-1141.434,1484.689],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":153,\"pos\":[-1144.536,1553.688],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":177,\"pos\":[-599.6743,1342.195],\"params\":[\"Float\",\"False\",\"localTopRight\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":162,\"pos\":[-1118.244,1713.988],\"params\":[\"Inherit\",\"False\",\"160\",\"localStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":70,\"pos\":[-1083.244,1783.988],\"params\":[\"Float\",\"False\",\"Constant\",\"_Float3\",\"Float
+    3\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"0\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":145,\"pos\":[-1127.244,1854.988],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":154,\"pos\":[-1126.244,1926.988],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":163,\"pos\":[-1107.51,2077.726],\"params\":[\"Inherit\",\"False\",\"160\",\"localStepX\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":171,\"pos\":[-1130.299,2150],\"params\":[\"Inherit\",\"False\",\"165\",\"localNegStepY\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":146,\"pos\":[-1111.3,2222],\"params\":[\"Inherit\",\"False\",\"138\",\"localCenter\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.GetLocalVarNode,
+    AmplifyShaderEditor\",\"id\":155,\"pos\":[-1111.3,2294],\"params\":[\"Inherit\",\"False\",\"147\",\"localScreen\",\"1\",\"0\",\"OBJECT\",\"\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":179,\"pos\":[-563.1534,2076.531],\"params\":[\"Float\",\"False\",\"localBottomRight\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":178,\"pos\":[-586.0325,1712.921],\"params\":[\"Float\",\"False\",\"localRight\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":174,\"pos\":[-580.7166,224.6464],\"params\":[\"Float\",\"False\",\"localBottomLeft\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":175,\"pos\":[-619.4457,606.88],\"params\":[\"Float\",\"False\",\"localTop\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RegisterLocalVarNode,
+    AmplifyShaderEditor\",\"id\":173,\"pos\":[-572.0659,-145.0668],\"params\":[\"Float\",\"False\",\"localLeft\",\"-1\",\"True\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":201,\"pos\":[-944.5988,-514.2001],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"95\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":202,\"pos\":[-907.5983,-149.5013],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"96\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":203,\"pos\":[-892.1691,225.3885],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"97\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":204,\"pos\":[-925.9859,607.3329],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"98\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":205,\"pos\":[-900.0921,983.072],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"99\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":206,\"pos\":[-895.8897,1347.496],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"100\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":207,\"pos\":[-895.2446,1715.988],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"101\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":208,\"pos\":[-872.2999,2079],\"params\":[\"Inherit\",\"False\",\"PostProcess
+    Sobel Intensity\",\"0\",\"\",\"102\",\"d269437fd7f8c6247b9aa1f04d3520ad\",\"0\",\"4\",\"12\",\"FLOAT\",\"0\",\"False\",\"13\",\"FLOAT\",\"0\",\"False\",\"11\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":0,\"pos\":[1822.804,132.4501],\"params\":[\"Inherit\",\"False\",\"True\",\"-1\",\"Output\",\"0\",\"False\",\"1\",\"0\",\"FLOAT3\",\"0,0,0\",\"False\",\"1\",\"FLOAT3\",\"0\"]}\n{\"wire\":[21,0,2,0]}\n{\"wire\":[22,0,3,0]}\n{\"wire\":[138,0,4,0]}\n{\"wire\":[164,0,3,0]}\n{\"wire\":[156,0,21,0]}\n{\"wire\":[165,0,22,0]}\n{\"wire\":[147,0,1,0]}\n{\"wire\":[160,0,2,0]}\n{\"wire\":[101,0,96,0]}\n{\"wire\":[101,1,97,0]}\n{\"wire\":[101,2,99,0]}\n{\"wire\":[101,3,184,0]}\n{\"wire\":[101,4,100,0]}\n{\"wire\":[101,5,191,0]}\n{\"wire\":[135,0,101,0]}\n{\"wire\":[135,1,137,0]}\n{\"wire\":[80,0,182,0]}\n{\"wire\":[84,0,190,0]}\n{\"wire\":[83,0,187,0]}\n{\"wire\":[96,0,181,0]}\n{\"wire\":[97,0,185,0]}\n{\"wire\":[99,0,188,0]}\n{\"wire\":[133,0,81,0]}\n{\"wire\":[133,1,134,0]}\n{\"wire\":[111,0,110,0]}\n{\"wire\":[81,0,180,0]}\n{\"wire\":[81,1,80,0]}\n{\"wire\":[81,2,183,0]}\n{\"wire\":[81,3,83,0]}\n{\"wire\":[81,4,85,0]}\n{\"wire\":[81,5,84,0]}\n{\"wire\":[113,0,111,0]}\n{\"wire\":[113,1,111,0]}\n{\"wire\":[113,2,111,0]}\n{\"wire\":[100,0,186,0]}\n{\"wire\":[85,0,189,0]}\n{\"wire\":[107,0,133,0]}\n{\"wire\":[107,1,133,0]}\n{\"wire\":[110,0,107,0]}\n{\"wire\":[110,1,109,0]}\n{\"wire\":[109,0,135,0]}\n{\"wire\":[109,1,135,0]}\n{\"wire\":[172,0,201,0]}\n{\"wire\":[176,0,205,0]}\n{\"wire\":[177,0,206,0]}\n{\"wire\":[179,0,208,0]}\n{\"wire\":[178,0,207,0]}\n{\"wire\":[174,0,203,0]}\n{\"wire\":[175,0,204,0]}\n{\"wire\":[173,0,202,0]}\n{\"wire\":[201,12,157,0]}\n{\"wire\":[201,13,166,0]}\n{\"wire\":[201,11,139,0]}\n{\"wire\":[201,1,148,0]}\n{\"wire\":[202,12,158,0]}\n{\"wire\":[202,13,60,0]}\n{\"wire\":[202,11,140,0]}\n{\"wire\":[202,1,149,0]}\n{\"wire\":[203,12,159,0]}\n{\"wire\":[203,13,167,0]}\n{\"wire\":[203,11,141,0]}\n{\"wire\":[203,1,150,0]}\n{\"wire\":[204,12,63,0]}\n{\"wire\":[204,13,168,0]}\n{\"wire\":[204,11,142,0]}\n{\"wire\":[204,1,151,0]}\n{\"wire\":[205,12,33,0]}\n{\"wire\":[205,13,169,0]}\n{\"wire\":[205,11,143,0]}\n{\"wire\":[205,1,152,0]}\n{\"wire\":[206,12,161,0]}\n{\"wire\":[206,13,170,0]}\n{\"wire\":[206,11,144,0]}\n{\"wire\":[206,1,153,0]}\n{\"wire\":[207,12,162,0]}\n{\"wire\":[207,13,70,0]}\n{\"wire\":[207,11,145,0]}\n{\"wire\":[207,1,154,0]}\n{\"wire\":[208,12,163,0]}\n{\"wire\":[208,13,171,0]}\n{\"wire\":[208,11,146,0]}\n{\"wire\":[208,1,155,0]}\n{\"wire\":[0,0,113,0]}\nASEEND*/\n//CHKSM=97F2655D906835921797F99D7A95ACEDD81493B5"
+  m_functionName: 
+  m_description: Amplify Shader Pack Example
+  m_additionalIncludes:
+    m_additionalIncludes: []
+    m_outsideIncludes: []
+  m_additionalPragmas:
+    m_additionalPragmas: []
+    m_outsidePragmas: []
+  m_additionalDirectives:
+    m_validData: 0
+    m_isDirty: 0
+    m_moduleName: ' Additional Directives'
+    m_independentModule: 1
+    m_customEdited: 0
+    m_additionalDirectives: []
+    m_shaderFunctionDirectives: []
+    m_nativeDirectives: []
+    m_nativeDirectivesIndex: -1
+    m_nativeDirectivesFoldout: 0
+    m_directivesSaveItems: []
+    m_versionMaxExclusive: 1
+  m_nodeCategory: 0
+  m_headerStyle: 0
+  m_headerColor: {r: 1, g: 0.4, b: 0, a: 1}
+  m_customNodeCategory: Amplify Shader Pack
+  m_previewPosition: 0
+  m_hidden: 0
+  m_url: 

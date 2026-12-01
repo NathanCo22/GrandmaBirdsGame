@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d2ea62b449488734bb535409fdce45d8
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/URP/Decal/Decal Parallax Occlusion
+    Mapping Mesh.prefab
+  uploadId: 1021896

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: a4d07c69aa6eeca4db83ff21d769d7ed
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 202484
+  packageName: Amplify Shader Pack
+  packageVersion: 2.3.11
+  assetPath: Assets/AmplifyShaderPack/Assets/Prefabs/HDRP/Decal/Decal Parallax Mapping
+    Normal Mesh Label.prefab
+  uploadId: 1021896
