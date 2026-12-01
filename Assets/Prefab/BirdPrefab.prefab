@@ -263,7 +263,7 @@ PrefabInstance:
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
       propertyPath: flySpeed
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
@@ -273,7 +273,7 @@ PrefabInstance:
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
       propertyPath: maxFlySpeed
-      value: 3
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
         type: 3}
