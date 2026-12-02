@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 55456fb2f9d1d60408ab43cf1bb20b5e
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _Albedo: {fileID: 2800000, guid: 41d0a4f3e54f3e04cbb7dd229c07d021, type: 3}
+  - _FloorPattern: {fileID: 2800000, guid: c1325b2303bb10d40aca89f86fb56263, type: 3}
+  - _Texture1: {fileID: 2800000, guid: 10d02a32befc5314f9535c13748f9ab0, type: 3}
+  - _FloorPattern1: {fileID: 2800000, guid: 87235c81a29bdb24594a5ec2b8d97758, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
