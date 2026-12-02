@@ -140,3 +140,8 @@ ProjectSettings/Packages/com.unity.probuilder/Settings.json
 ProjectSettings/Packages/com.unity.probuilder/Settings.json
 ProjectSettings/Packages/com.unity.probuilder/Settings.json
 ProjectSettings/Packages/com.unity.probuilder/Settings.json
+Assets/AmplifyShaderEditor/Plugins/EditorResources/Templates/HDRP/Decal.shader
+Assets/AmplifyShaderEditor/Plugins/EditorResources/Templates/HDRP/Fabric.shader
+Assets/AmplifyShaderEditor/Plugins/EditorResources/Templates/HDRP/Hair.shader
+Assets/AmplifyShaderEditor/Plugins/EditorResources/Templates/HDRP/Lit.shader
+Assets/AmplifyShaderEditor/Plugins/EditorResources/Templates/HDRP/Unlit.shader
