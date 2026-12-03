@@ -56,7 +56,7 @@ Material:
     - _SpecularHighlights: 1
     - _SubCellSize: 5.23
     - _Switch0: 1
-    - _TessValue: 32
+    - _TessValue: 16
     - _TransAmbient: 0.1
     - _TransDirect: 0.165
     - _TransNormal: 0

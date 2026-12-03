@@ -40,7 +40,7 @@ Material:
     m_Floats:
     - _AddPrecomputedVelocity: 1
     - _Alpha: 0.136
-    - _Dir: 0
+    - _Dir: 2
     - _EnvironmentReflections: 1
     - _Float0: 0
     - _MainCellSize: 4.61
