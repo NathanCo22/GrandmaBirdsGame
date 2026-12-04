@@ -186,7 +186,7 @@ namespace Yousset
                 {
                     ""name"": ""left"",
                     ""id"": ""4fad3a3c-c520-4d6a-92fb-454235c51e6a"",
-                    ""path"": ""<Keyboard>/a"",
+                    ""path"": ""<Keyboard>/numpadMinus"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""New control scheme"",
@@ -197,7 +197,7 @@ namespace Yousset
                 {
                     ""name"": ""right"",
                     ""id"": ""d7f2509b-7683-434e-9d08-75ad1d0a813d"",
-                    ""path"": ""<Keyboard>/d"",
+                    ""path"": ""<Keyboard>/numpadPlus"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""New control scheme"",
