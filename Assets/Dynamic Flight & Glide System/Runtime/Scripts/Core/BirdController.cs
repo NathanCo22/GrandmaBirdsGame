@@ -121,6 +121,9 @@ namespace Yousset
 		private float vertical;
 		private Vector3 currentVelocity = Vector3.zero;
 
+		private bool movementlocked;
+		private Coroutine stopMovementCoroutine;
+
 		private float hoverOffset;
 		private float baseY;
 
@@ -176,7 +179,14 @@ namespace Yousset
 		private void OnDisable() => controls.Disable();
 
 
-		private void Start()
+        [Header("Flight Braking Settings")]
+        [Tooltip("How quickly the bird loses speed when braking.")]
+        public float brakingDeceleration = 8f;
+
+        [Tooltip("Minimum speed the bird can reach when braking.")]
+        public float minimumBrakeSpeed = 0f;
+
+        private void Start()
 		{
 			rb = GetComponent<Rigidbody>();
 			rb.useGravity = true;
@@ -215,20 +225,27 @@ namespace Yousset
 			}
 		}
 
-		private void FixedUpdate()
-		{
-			if (isFlying)
-				HandleFlying();
-			else if (!isJumping)
-				HandleWalking();
-		}
+        private void FixedUpdate()
+        {
+            if (movementlocked)
+            {
+                currentVelocity = Vector3.zero;
+                rb.linearVelocity = Vector3.zero;
+                return;
+            }
 
-		#region INPUTS
-		
-		/// <summary>
-		/// Handles all the controller inputs.
-		/// </summary>
-		private void HandleInput()
+            if (isFlying)
+                HandleFlying();
+            else if (!isJumping)
+                HandleWalking();
+        }
+
+        #region INPUTS
+
+        /// <summary>
+        /// Handles all the controller inputs.
+        /// </summary>
+        private void HandleInput()
 		{
 			horizontal = moveInput.x;
 			vertical = moveInput.y;
@@ -242,14 +259,40 @@ namespace Yousset
 			}
 		}
 
-		#endregion
+        #endregion
 
-		#region Walking
+        public void StopMovement(float duration)
+        {
+            if (stopMovementCoroutine != null)
+                StopCoroutine(stopMovementCoroutine);
 
-		/// <summary>
-		/// Handles ground-based walking movement using camera-relative input.
-		/// </summary>
-		private void HandleWalking()
+            stopMovementCoroutine = StartCoroutine(StopMovementRoutine(duration));
+        }
+
+        private IEnumerator StopMovementRoutine(float duration)
+        {
+            movementlocked = true;
+
+            currentVelocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero;
+
+            yield return new WaitForSeconds(duration);
+
+            currentVelocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero;
+
+            baseY = transform.position.y;
+            movementlocked = false;
+
+            stopMovementCoroutine = null;
+        }
+
+        #region Walking
+
+        /// <summary>
+        /// Handles ground-based walking movement using camera-relative input.
+        /// </summary>
+        private void HandleWalking()
 		{
 			Vector3 camForward = Camera.main.transform.forward;
 			camForward.y = 0;
@@ -336,7 +379,12 @@ namespace Yousset
 			float pitchInput = moveInput.y;
 			float yawInput = moveInput.x;
 
-			float ascendInput = 0f;
+            bool isBraking = pitchInput < -0.1f;
+
+            if (isBraking)
+                pitchInput = 0f;
+
+            float ascendInput = 0f;
 			if (ascendHeld) ascendInput = 1f;
 			if (descendHeld) ascendInput = -1f;
 
@@ -345,17 +393,45 @@ namespace Yousset
 			Vector3 moveDir = (camForward * pitchInput + camRight * yawInput + camUp * ascendInput).normalized;
 			MovementInput = moveDir;
 
-			if (moveDir.sqrMagnitude > 0.01f)
-				currentFlySpeed = Mathf.MoveTowards(currentFlySpeed, maxFlySpeed, flyAccelerationRate * Time.deltaTime);
-			else
-				currentFlySpeed = Mathf.MoveTowards(currentFlySpeed, flySpeed, flyAccelerationRate * Time.deltaTime * 0.5f);
+            if (isBraking)
+            {
+                // Reduce current velocity instead of moving backwards.
+                currentVelocity = Vector3.MoveTowards(
+                    currentVelocity,
+                    Vector3.zero,
+                    brakingDeceleration * Time.deltaTime
+                );
 
-			Vector3 targetVel = moveDir * currentFlySpeed;
+                currentFlySpeed = currentVelocity.magnitude;
+            }
+            else
+            {
+                // Normal flight speed behaviour.
+                if (moveDir.sqrMagnitude > 0.01f)
+                    currentFlySpeed = Mathf.MoveTowards(
+                        currentFlySpeed,
+                        maxFlySpeed,
+                        flyAccelerationRate * Time.deltaTime
+                    );
+                else
+                    currentFlySpeed = Mathf.MoveTowards(
+                        currentFlySpeed,
+                        flySpeed,
+                        flyAccelerationRate * Time.deltaTime * 0.5f
+                    );
 
-			currentVelocity = Vector3.Lerp(currentVelocity, targetVel,
-				Time.deltaTime * (moveDir.sqrMagnitude > 0.1f ? smoothAcceleration : smoothDeceleration));
+                Vector3 targetVel = moveDir * currentFlySpeed;
 
-			ApplyCameraTilt();
+                currentVelocity = Vector3.Lerp(
+                    currentVelocity,
+                    targetVel,
+                    Time.deltaTime * (moveDir.sqrMagnitude > 0.1f
+                        ? smoothAcceleration
+                        : smoothDeceleration)
+                );
+            }
+
+            ApplyCameraTilt();
 
 			if (moveDir.sqrMagnitude < 0.01f)
 			{
