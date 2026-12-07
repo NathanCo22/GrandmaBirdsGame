@@ -72,8 +72,8 @@ Material:
     - _Tiling: 3.76
     - __dirty: 0
     - _eclaircir: 0
-    - _globaloffset: 1.04
-    - _globaltilling: 1.35
+    - _globaloffset: 0.5
+    - _globaltilling: 0.5
     - _noisevalue: 3.18
     - _roughness: 0
     - _switcheclaircir: 0
