@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: b66d346d66cab6b4bb9bb3af11844238
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _PlumeSprite: {fileID: 2800000, guid: 1e2cf72b2dbfa264d9b845038f0b0114, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
