@@ -44,16 +44,16 @@ Material:
     - _Dir: 2
     - _EnvironmentReflections: 1
     - _Float0: 0
-    - _MainCellSize: 3
+    - _MainCellSize: 2.37
     - _NormalMult: -0.5
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _Seed: 34.3
+    - _Seed: 15111
     - _SpecularHighlights: 1
-    - _SubCellSize: 10
+    - _SubCellSize: 7.12
     - _Switch0: 0
     - _TessValue: 1
     - _TransAmbient: 0.1
