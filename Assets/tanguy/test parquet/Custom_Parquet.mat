@@ -60,7 +60,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DistoIntensity: 0.00714
+    - _DistoIntensity: 0
     - _EnvironmentReflections: 0
     - _FloorPatternScale: 1
     - _QueueControl: 0
@@ -69,15 +69,15 @@ Material:
     - _ScreenSpaceReflections: 0
     - _ScreenSpaceReflectionsContributeTransparent: 0
     - _SpecularHighlights: 0
-    - _Tiling: 3.76
+    - _Tiling: 5.68
     - __dirty: 0
     - _eclaircir: 0
     - _globaloffset: 0.5
     - _globaltilling: 0.5
-    - _noisevalue: 3.18
+    - _noisevalue: 0
     - _roughness: 0
     - _switcheclaircir: 0
     m_Colors:
-    - _applycolor: {r: 0.6603774, g: 0.6523214, b: 0.64480245, a: 0}
+    - _applycolor: {r: 0.65882355, g: 0.6431373, b: 0.6434509, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
