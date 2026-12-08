@@ -15768,6 +15768,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -8814624747414860873, guid: 58cded1ab02683c4085cebb86aec5ff5,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 265d98afa9af50f4f9fffd0fdd596e05, type: 2}
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -15786,17 +15791,17 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.16513406
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.98627114
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
@@ -15811,18 +15816,33 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -160.99
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6299994830121144544, guid: 58cded1ab02683c4085cebb86aec5ff5,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 265d98afa9af50f4f9fffd0fdd596e05, type: 2}
+    - target: {fileID: -2690708079041210677, guid: 58cded1ab02683c4085cebb86aec5ff5,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 265d98afa9af50f4f9fffd0fdd596e05, type: 2}
     - target: {fileID: 919132149155446097, guid: 58cded1ab02683c4085cebb86aec5ff5,
         type: 3}
       propertyPath: m_Name
       value: Sofa 1 (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1512810181974690879, guid: 58cded1ab02683c4085cebb86aec5ff5,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: db2f884ff17e8e34fb740b89796615d6, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
