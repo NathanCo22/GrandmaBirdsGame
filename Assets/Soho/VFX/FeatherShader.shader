@@ -5,6 +5,8 @@ Shader "FeatherShader"
 	Properties
 	{
 		_PlumeSprite( "PlumeSprite", 2D ) = "white" {}
+		[Toggle( _INVERT_ON )] _Invert( "Invert", Float ) = 0
+		_Color0( "Color 0", Color ) = ( 0, 0, 0, 0 )
 
 
 		[HideInInspector][NoScaleOffset] unity_Lightmaps("unity_Lightmaps", 2DArray) = "" {}
@@ -104,6 +106,7 @@ Shader "FeatherShader"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
+			#pragma shader_feature_local _INVERT_ON
 
 
 			half4 _RendererColor;
@@ -111,6 +114,7 @@ Shader "FeatherShader"
 			TEXTURE2D(_PlumeSprite);
 			SAMPLER(sampler_PlumeSprite);
 			CBUFFER_START( UnityPerMaterial )
+			float4 _Color0;
 			float4 _PlumeSprite_ST;
 			CBUFFER_END
 
@@ -190,10 +194,20 @@ Shader "FeatherShader"
 				float3 positionWS = IN.positionWS;
 
 				float2 uv_PlumeSprite = IN.texCoord0.xy * _PlumeSprite_ST.xy + _PlumeSprite_ST.zw;
-				float4 temp_cast_0 = (( 1.0 - SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite ).r )).xxxx;
+				float4 tex2DNode5 = SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite );
+				float4 staticSwitch98 = ( float4 )0;
+				#ifdef _INVERT_ON
+				{
+					staticSwitch98 = ( _Color0 * ( 1.0 - tex2DNode5.r ) );
+				}
+				#else
+				{
+					staticSwitch98 = ( _Color0 * tex2DNode5.r );
+				}
+				#endif
 				
 
-				float4 Color = temp_cast_0;
+				float4 Color = staticSwitch98;
 				float AlphaClipThreshold = 0.5;
 
 			#if defined( ALPHA_CLIP_THRESHOLD )
@@ -298,6 +312,7 @@ Shader "FeatherShader"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_FRAG_TEXTURE_COORDINATES0
+			#pragma shader_feature_local _INVERT_ON
 
 
 			half4 _RendererColor;
@@ -305,6 +320,7 @@ Shader "FeatherShader"
 			TEXTURE2D(_PlumeSprite);
 			SAMPLER(sampler_PlumeSprite);
 			CBUFFER_START( UnityPerMaterial )
+			float4 _Color0;
 			float4 _PlumeSprite_ST;
 			CBUFFER_END
 
@@ -383,10 +399,20 @@ Shader "FeatherShader"
 				float3 positionWS = IN.positionWS;
 
 				float2 uv_PlumeSprite = IN.texCoord0.xy * _PlumeSprite_ST.xy + _PlumeSprite_ST.zw;
-				float4 temp_cast_0 = (( 1.0 - SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite ).r )).xxxx;
+				float4 tex2DNode5 = SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite );
+				float4 staticSwitch98 = ( float4 )0;
+				#ifdef _INVERT_ON
+				{
+					staticSwitch98 = ( _Color0 * ( 1.0 - tex2DNode5.r ) );
+				}
+				#else
+				{
+					staticSwitch98 = ( _Color0 * tex2DNode5.r );
+				}
+				#endif
 				
 
-				float4 Color = temp_cast_0;
+				float4 Color = staticSwitch98;
 				float AlphaClipThreshold = 0.5;
 
 			#if defined( ALPHA_CLIP_THRESHOLD )
@@ -474,11 +500,13 @@ Shader "FeatherShader"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
+			#pragma shader_feature_local _INVERT_ON
 
 
 			TEXTURE2D(_PlumeSprite);
 			SAMPLER(sampler_PlumeSprite);
 			CBUFFER_START( UnityPerMaterial )
+			float4 _Color0;
 			float4 _PlumeSprite_ST;
 			CBUFFER_END
 
@@ -545,10 +573,20 @@ Shader "FeatherShader"
 				UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
 
 				float2 uv_PlumeSprite = IN.ase_texcoord.xy * _PlumeSprite_ST.xy + _PlumeSprite_ST.zw;
-				float4 temp_cast_0 = (( 1.0 - SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite ).r )).xxxx;
+				float4 tex2DNode5 = SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite );
+				float4 staticSwitch98 = ( float4 )0;
+				#ifdef _INVERT_ON
+				{
+					staticSwitch98 = ( _Color0 * ( 1.0 - tex2DNode5.r ) );
+				}
+				#else
+				{
+					staticSwitch98 = ( _Color0 * tex2DNode5.r );
+				}
+				#endif
 				
 
-				float4 Color = temp_cast_0;
+				float4 Color = staticSwitch98;
 				float AlphaClipThreshold = 0.5;
 
 				#if defined( ALPHA_CLIP_THRESHOLD )
@@ -612,11 +650,13 @@ Shader "FeatherShader"
 			#include "Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Includes/ShaderPass.hlsl"
 
         	#define ASE_NEEDS_TEXTURE_COORDINATES0
+        	#pragma shader_feature_local _INVERT_ON
 
 
 			TEXTURE2D(_PlumeSprite);
 			SAMPLER(sampler_PlumeSprite);
 			CBUFFER_START( UnityPerMaterial )
+			float4 _Color0;
 			float4 _PlumeSprite_ST;
 			CBUFFER_END
 
@@ -683,10 +723,20 @@ Shader "FeatherShader"
 				UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
 
 				float2 uv_PlumeSprite = IN.ase_texcoord.xy * _PlumeSprite_ST.xy + _PlumeSprite_ST.zw;
-				float4 temp_cast_0 = (( 1.0 - SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite ).r )).xxxx;
+				float4 tex2DNode5 = SAMPLE_TEXTURE2D( _PlumeSprite, sampler_PlumeSprite, uv_PlumeSprite );
+				float4 staticSwitch98 = ( float4 )0;
+				#ifdef _INVERT_ON
+				{
+					staticSwitch98 = ( _Color0 * ( 1.0 - tex2DNode5.r ) );
+				}
+				#else
+				{
+					staticSwitch98 = ( _Color0 * tex2DNode5.r );
+				}
+				#endif
 				
 
-				float4 Color = temp_cast_0;
+				float4 Color = staticSwitch98;
 				float AlphaClipThreshold = 0.5;
 
 				#if defined( ALPHA_CLIP_THRESHOLD )
@@ -711,14 +761,23 @@ Shader "FeatherShader"
 }
 /*ASEBEGIN
 Version=19914
-{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":5,"pos":[-776,-48],"params":["Inherit","True","Property","_PlumeSprite","PlumeSprite","0","0","Create","True","0","0","0","False","0","False","","-1","1e2cf72b2dbfa264d9b845038f0b0114","1e2cf72b2dbfa264d9b845038f0b0114","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
-{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":6,"pos":[-384,0],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":93,"pos":[-384,-192],"params":["Inherit","False","Constant","_Float0","Float 0","1","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":94,"pos":[0,0],"params":["Float","False","True","-1","3","UnityEditor.ShaderGraph.GenericShaderGraphMaterialGUI","0","18","FeatherShader","cf964e524c8e69742b1d21fbe2ebcc4a","True","Sprite Unlit","0","0","Sprite Unlit","5","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Unlit","ShaderGraphShader=true","True","0","True","14","all","0","False","True","2","5","False","","10","False","","3","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","2","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=Universal2D","False","False","0","","0","0","Standard","5","Alpha Clipping","0","0","Disable Color Tint","1","0","Vertex Position","1","0","Debug Display","0","0","External Alpha","0","0","0","4","True","True","True","True","False","","True","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":6,"pos":[-432,144],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":100,"pos":[-952,-296],"params":["Inherit","False","Property","_Color0","Color 0","2","0","Create","True","0","0","0","False","0","False","Object","-1","","0,0,0,0","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":5,"pos":[-1008,-48],"params":["Inherit","True","Property","_PlumeSprite","PlumeSprite","0","0","Create","True","0","0","0","False","0","False","","-1","1e2cf72b2dbfa264d9b845038f0b0114","1e2cf72b2dbfa264d9b845038f0b0114","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":99,"pos":[-464,-296],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":101,"pos":[-264,56],"params":["Inherit","False","2","2","0","COLOR","0,0,0,0","False","1","FLOAT","0","False","1","COLOR","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":98,"pos":[-96,0],"params":["Inherit","False","Property","_Invert","Invert","1","0","Create","True","0","0","0","False","0","False","","0","0","0","True","","Toggle","2","Key0","Key1","Create","True","True","All","False","False","True","9","1","COLOR","0,0,0,0","False","0","COLOR","0,0,0,0","False","2","COLOR","0,0,0,0","False","3","COLOR","0,0,0,0","False","4","COLOR","0,0,0,0","False","5","COLOR","0,0,0,0","False","6","COLOR","0,0,0,0","False","7","COLOR","0,0,0,0","False","8","COLOR","0,0,0,0","False","1","COLOR","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":95,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraph.GenericShaderGraphMaterialGUI","0","1","New Amplify Shader","cf964e524c8e69742b1d21fbe2ebcc4a","True","Sprite Unlit Forward","0","1","Sprite Unlit Forward","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Unlit","ShaderGraphShader=true","True","0","True","14","all","0","False","True","2","5","False","","10","False","","3","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","2","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalForward","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":96,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraph.GenericShaderGraphMaterialGUI","0","1","New Amplify Shader","cf964e524c8e69742b1d21fbe2ebcc4a","True","SceneSelectionPass","0","2","SceneSelectionPass","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Unlit","ShaderGraphShader=true","True","0","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=SceneSelectionPass","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":97,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraph.GenericShaderGraphMaterialGUI","0","1","New Amplify Shader","cf964e524c8e69742b1d21fbe2ebcc4a","True","ScenePickingPass","0","3","ScenePickingPass","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Unlit","ShaderGraphShader=true","True","0","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Picking","False","False","0","","0","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":94,"pos":[200,0],"params":["Float","False","True","-1","3","UnityEditor.ShaderGraph.GenericShaderGraphMaterialGUI","0","18","FeatherShader","cf964e524c8e69742b1d21fbe2ebcc4a","True","Sprite Unlit","0","0","Sprite Unlit","5","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Unlit","ShaderGraphShader=true","True","0","True","14","all","0","False","True","2","5","False","","10","False","","3","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","2","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=Universal2D","False","False","0","","0","0","Standard","5","Alpha Clipping","0","0","Disable Color Tint","1","0","Vertex Position","1","0","Debug Display","0","0","External Alpha","0","0","0","4","True","True","True","True","False","","True","0"]}
 {"wire":[6,0,5,1]}
-{"wire":[94,0,6,0]}
+{"wire":[99,0,100,0]}
+{"wire":[99,1,5,1]}
+{"wire":[101,0,100,0]}
+{"wire":[101,1,6,0]}
+{"wire":[98,1,99,0]}
+{"wire":[98,0,101,0]}
+{"wire":[94,0,98,0]}
 ASEEND*/
-//CHKSM=DABC7DE7CE9DF7225731ED781BE1D77F8FEB6C8C
+//CHKSM=155F028DC989118866BFF7F8FA6297EA3319BFA0

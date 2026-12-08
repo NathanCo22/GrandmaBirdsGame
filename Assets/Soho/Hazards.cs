@@ -10,7 +10,8 @@ namespace Yousset
         {
             KillOnContact,
             KillIfTooFast,
-            StopBird
+            StopBird,
+            EventZone
         }
 
         [Header("Hazard Settings")]
@@ -30,10 +31,12 @@ namespace Yousset
 
         [Tooltip("Invoked when the bird is stopped.")]
         public UnityEvent onStopTriggered;
+        public UnityEvent onEventZone;
 
         private void OnTriggerEnter(Collider other)
         {
             BirdController bird = other.GetComponentInParent<BirdController>();
+            BirdDeathSystem birdDie = other.GetComponentInParent<BirdDeathSystem>();
 
             if (bird == null)
                 return;
@@ -43,6 +46,7 @@ namespace Yousset
                 case HazardMode.KillOnContact:
 
                     onKillTriggered?.Invoke();
+                    birdDie.Die();
 
                     break;
 
@@ -51,6 +55,8 @@ namespace Yousset
                     if (bird.CurrentSpeed >= speedThreshold)
                     {
                         onKillTriggered?.Invoke();
+                        birdDie.Die();
+                        
                     }
 
                     break;
@@ -60,6 +66,12 @@ namespace Yousset
                     bird.StopMovement(stopDuration);
 
                     onStopTriggered?.Invoke();
+
+                    break;
+
+                case HazardMode.EventZone:
+
+                    onEventZone?.Invoke();
 
                     break;
             }
