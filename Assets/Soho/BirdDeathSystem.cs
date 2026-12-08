@@ -13,6 +13,8 @@ public class BirdDeathSystem : MonoBehaviour
     public BirdController bird;
     public Transform respawnPoint;
 
+    public Transform decalShooter;
+
     [Tooltip("Duration of time you have to watch the bird suffer. ")]
     public float deathScreenDuration = 2f;
 
@@ -44,6 +46,19 @@ public class BirdDeathSystem : MonoBehaviour
         yield return new WaitForSeconds(reincarnationWaitTime/2);
 
         yield return StartCoroutine(fadeScreen.FadeIn());
+    }
+    public void ShootDecal(GameObject decalPrefab)
+    {
+        Ray ray = new Ray(decalShooter.position, transform.forward);
+        RaycastHit hit;
+
+        if (Physics.Raycast(ray, out hit, 1000))
+        {
+            GameObject newDecal = Instantiate(decalPrefab, hit.point + (hit.normal * 0.01f), Quaternion.identity);
+
+            newDecal.transform.rotation = Quaternion.LookRotation(-hit.normal);
+
+        }
     }
 
 }
