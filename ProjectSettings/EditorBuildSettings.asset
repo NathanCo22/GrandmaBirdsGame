@@ -5,10 +5,13 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Dynamic Flight & Glide System/Demo/URP/Demo_02_URP.unity
     guid: bbc770a794d11874cafe2b9154f0c147
-  - enabled: 1
+  - enabled: 0
     path: Assets/Dynamic Flight & Glide System/Demo/URP/Demo_01_URP.unity
     guid: 74bb9aba1fe1f81409e7e0ec39378a59
+  - enabled: 1
+    path: Assets/tanguy/tanguy.unity
+    guid: 397f3878389764e41b3a64729edc5bb6
   m_configObjects: {}
