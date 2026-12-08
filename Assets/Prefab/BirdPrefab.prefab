@@ -313,11 +313,55 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2099670141135980637, guid: 79198459da00e9142a5602efbe628eda,
+        type: 3}
+      insertIndex: 3
+      addedObject: {fileID: 5394456135258420929}
   m_SourcePrefab: {fileID: 100100000, guid: 79198459da00e9142a5602efbe628eda, type: 3}
+--- !u!1 &5295857566269652428 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2099670141135980637, guid: 79198459da00e9142a5602efbe628eda,
+    type: 3}
+  m_PrefabInstance: {fileID: 6079064256667891089}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5394456135258420929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5295857566269652428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b2bef3effe03e45b0cb3a5969d7bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BirdDeathSystem
+  fadeScreen: {fileID: 4839798437036873901, guid: 26f9d700f0f233445865318b0eb3a99f,
+    type: 3}
+  bird: {fileID: 8763417906444798098}
+  respawnPoint: {fileID: 5491952651098161094, guid: 4fd398f0f06fd464da3aa84738700456,
+    type: 3}
+  deathScreenDuration: 2
+  reincarnationWaitTime: 1
+  UniversalDeathEffects:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!4 &6728933704530916582 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 665641273767575927, guid: 79198459da00e9142a5602efbe628eda,
     type: 3}
   m_PrefabInstance: {fileID: 6079064256667891089}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8763417906444798098 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3296853302473800963, guid: 79198459da00e9142a5602efbe628eda,
+    type: 3}
+  m_PrefabInstance: {fileID: 6079064256667891089}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5295857566269652428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e811ea8fef08d034e8964952cc7c9984, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

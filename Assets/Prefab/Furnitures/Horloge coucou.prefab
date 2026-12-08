@@ -77,10 +77,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
-  hazardMode: 0
+  hazardMode: 3
   speedThreshold: 10
   stopDuration: 0
   onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 3373466375997825826}
@@ -95,9 +101,6 @@ MonoBehaviour:
           m_StringArgument: Armature|Bird attack long
           m_BoolArgument: 0
         m_CallState: 2
-  onStopTriggered:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!65 &88315693562199621
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -117,8 +120,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 0.81484723, z: 1.782193}
-  m_Center: {x: 0, y: 0.092576385, z: 0.8812064}
+  m_Size: {x: 2.21, y: 0.81484723, z: 2}
+  m_Center: {x: 0, y: 0.092576385, z: 1.27}
 --- !u!1001 &5563966905167581390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -216,6 +219,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2038971453245924280, guid: 3d452c54cc9882347963b48d9a6e94a5,
         type: 3}
       insertIndex: -1
+      addedObject: {fileID: 5886628726001576173}
+    - targetCorrespondingSourceObject: {fileID: 2038971453245924280, guid: 3d452c54cc9882347963b48d9a6e94a5,
+        type: 3}
+      insertIndex: -1
       addedObject: {fileID: 7655725486473187822}
   m_SourcePrefab: {fileID: 100100000, guid: 3d452c54cc9882347963b48d9a6e94a5, type: 3}
 --- !u!4 &5385626853139969829 stripped
@@ -251,6 +258,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.65250164, y: 0.8522241, z: 0.51208085}
   m_Center: {x: 0, y: 0.03215602, z: -0.021516167}
+--- !u!65 &5886628726001576173
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5871796506803680118}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.65250164, y: 0.8522241, z: 0.51208085}
+  m_Center: {x: 0, y: 0.03215602, z: -0.021516167}
 --- !u!114 &7655725486473187822
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -263,13 +291,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
-  hazardMode: 1
+  hazardMode: 0
   speedThreshold: 3
   stopDuration: 2
   onKillTriggered:
     m_PersistentCalls:
       m_Calls: []
   onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &6399998037887076883
@@ -550,6 +581,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &6057400457699653442 stripped
