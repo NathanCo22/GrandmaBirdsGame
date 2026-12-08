@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Albedo:
-        m_Texture: {fileID: 2800000, guid: a5f7de2df3733fa4ab4d62d5b2680628, type: 3}
+        m_Texture: {fileID: 2800000, guid: 95b48c9d9aa679c47a26580b3e50985f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
@@ -52,7 +52,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MRH:
-        m_Texture: {fileID: 2800000, guid: bb6097b3870ac4542a68287b8ece36ab, type: 3}
+        m_Texture: {fileID: 2800000, guid: ada3174b78300b944bfb0a0d5362ece1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
