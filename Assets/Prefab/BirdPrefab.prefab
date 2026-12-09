@@ -31,7 +31,39 @@ Transform:
   m_Children:
   - {fileID: 6728933704530916582}
   - {fileID: 7616744237248482579}
+  - {fileID: 4890549018860391207}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6221258556104845544
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4890549018860391207}
+  m_Layer: 0
+  m_Name: SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4890549018860391207
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6221258556104845544}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6263655695768923328}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3655135603013212019
 PrefabInstance:
@@ -340,8 +372,8 @@ MonoBehaviour:
   fadeScreen: {fileID: 4839798437036873901, guid: 26f9d700f0f233445865318b0eb3a99f,
     type: 3}
   bird: {fileID: 8763417906444798098}
-  respawnPoint: {fileID: 5491952651098161094, guid: 4fd398f0f06fd464da3aa84738700456,
-    type: 3}
+  respawnPoint: {fileID: 4890549018860391207}
+  decalShooter: {fileID: 0}
   deathScreenDuration: 2
   reincarnationWaitTime: 1
   UniversalDeathEffects:
