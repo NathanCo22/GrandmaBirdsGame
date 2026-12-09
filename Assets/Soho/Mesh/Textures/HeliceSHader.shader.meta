@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+guid: 012f7a3c9f994314f8ecd8d416ef0b6d
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _Albedo: {fileID: 2800000, guid: 9da44c525939ea9498492daa815e790b, type: 3}
+  - _MRH: {fileID: 2800000, guid: ca47ad14ba0a47f41a0d1c599425fa89, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
