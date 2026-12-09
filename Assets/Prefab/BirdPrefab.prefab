@@ -262,6 +262,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6728933704530916582}
     m_Modifications:
+    - target: {fileID: 4279198348903334381, guid: cae331708aa5ed34a91ad0a414526571,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3cf160f13d7708d4ca3f2acc51e5a47b, type: 2}
     - target: {fileID: 5802199421501895463, guid: cae331708aa5ed34a91ad0a414526571,
         type: 3}
       propertyPath: birdController
