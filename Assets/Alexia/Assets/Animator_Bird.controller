@@ -43,7 +43,8 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: d504519462d19ab498ce4bc4cd71a2cb, type: 2}
+  m_Motion: {fileID: 3004718966736319119, guid: 3f371f58bdbcb5847950cb4283a3d143,
+    type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -93,7 +94,7 @@ AnimatorController:
     m_IKPass: 0
     m_SyncedLayerAffectsTiming: 0
     m_Controller: {fileID: 9100000}
-  m_EvaluateTransitionsOnStart: 1
+  m_EvaluateTransitionsOnStart: 0
 --- !u!1102 &1154905236063658165
 AnimatorState:
   serializedVersion: 6
@@ -115,7 +116,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 1444970250143663691, guid: 381333e7e9161b444ac920d3ae74f23f,
+  m_Motion: {fileID: 1444970250143663691, guid: 3f371f58bdbcb5847950cb4283a3d143,
     type: 3}
   m_Tag: 
   m_SpeedParameter: 
