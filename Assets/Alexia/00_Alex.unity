@@ -6969,17 +6969,17 @@ PrefabInstance:
     - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_Size.x
-      value: 0.21
+      value: 0.12271702
       objectReference: {fileID: 0}
     - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_Size.y
-      value: 0.1
+      value: 0.07780242
       objectReference: {fileID: 0}
     - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_Size.z
-      value: 0.17
+      value: 0.11181852
       objectReference: {fileID: 0}
     - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -6988,8 +6988,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
+      propertyPath: m_Center.x
+      value: -0.0025350451
+      objectReference: {fileID: 0}
+    - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
       propertyPath: m_Center.y
-      value: 0.075
+      value: 0.18788898
+      objectReference: {fileID: 0}
+    - target: {fileID: 7171992013646156369, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: m_Center.z
+      value: 0.029090747
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 7319947005246756009, guid: 76491713765dc9845ade4bce4206bdbc, type: 3}
