@@ -466,7 +466,7 @@ namespace Yousset
 				transform.rotation = Quaternion.Slerp(transform.rotation, tiltRot, turnSpeed * Time.deltaTime);
 			}
 
-			rb.AddForce(Vector3.up * 0.4f, ForceMode.Acceleration);
+			//rb.AddForce(Vector3.up * 0.4f, ForceMode.Acceleration);
 		}
 
 		/// <summary>
