@@ -75,11 +75,11 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: eb0d3d0115a5d094280c180f54324e0b,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6392159384737613823}
+      addedObject: {fileID: 3006464705443839261}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: eb0d3d0115a5d094280c180f54324e0b,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7054294428290158907}
+      addedObject: {fileID: 4748958550530127814}
   m_SourcePrefab: {fileID: 100100000, guid: eb0d3d0115a5d094280c180f54324e0b, type: 3}
 --- !u!1 &7785020169960462835 stripped
 GameObject:
@@ -87,7 +87,7 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 6973994760343364770}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &6392159384737613823
+--- !u!65 &3006464705443839261
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106,9 +106,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.8, y: 0.79999995, z: 1.5}
-  m_Center: {x: 0.00000017881393, y: 0.40130842, z: -0.00000011920929}
---- !u!65 &7054294428290158907
+  m_Size: {x: 1.8949327, y: 0.5414094, z: 1.0151427}
+  m_Center: {x: 0.00000011920929, y: 0.27159023, z: -0.00000008940697}
+--- !u!65 &4748958550530127814
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,5 +127,5 @@ BoxCollider:
   m_ProvidesContacts: 1
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.8, y: 0.79999995, z: 1.5}
-  m_Center: {x: 0.00000017881393, y: 0.40130842, z: -0.00000011920929}
+  m_Size: {x: 1.8949327, y: 0.5414094, z: 1.0151427}
+  m_Center: {x: 0.00000011920929, y: 0.27159023, z: -0.00000008940697}

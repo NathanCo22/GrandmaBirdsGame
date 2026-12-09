@@ -11,8 +11,8 @@ GameObject:
   - component: {fileID: 5908099563950898782}
   - component: {fileID: 7372976248024330747}
   - component: {fileID: 4735224518869583153}
-  - component: {fileID: 9078841727746305547}
-  - component: {fileID: 5547244687713604278}
+  - component: {fileID: 4331927879698505929}
+  - component: {fileID: 203019829891575745}
   m_Layer: 0
   m_Name: Table
   m_TagString: Untagged
@@ -92,7 +92,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &9078841727746305547
+--- !u!65 &4331927879698505929
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -111,9 +111,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 6, y: 1.5, z: 2.9999988}
-  m_Center: {x: 0.00000047683716, y: 0.7524533, z: -0.00000023841858}
---- !u!65 &5547244687713604278
+  m_Size: {x: 2.7645125, y: 0.7898608, z: 1.4809891}
+  m_Center: {x: 0.00000011920929, y: 0.39622226, z: -0.00000011920929}
+--- !u!65 &203019829891575745
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -128,9 +128,9 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 1
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 6, y: 1.5, z: 2.9999988}
-  m_Center: {x: 0.00000047683716, y: 0.7524533, z: -0.00000023841858}
+  m_Size: {x: 2.7645125, y: 0.7898608, z: 1.4809891}
+  m_Center: {x: 0.00000011920929, y: 0.39622226, z: -0.00000011920929}
