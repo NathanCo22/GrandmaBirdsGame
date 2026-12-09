@@ -64,8 +64,8 @@ ModelImporter:
       name: Armature|A_gliding
       takeName: Armature|A_gliding
       internalID: 3004718966736319119
-      firstFrame: 0
-      lastFrame: 104
+      firstFrame: 2
+      lastFrame: 96
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
