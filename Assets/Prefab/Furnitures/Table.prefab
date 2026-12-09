@@ -111,8 +111,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.7645125, y: 0.7898608, z: 1.4809891}
-  m_Center: {x: 0.00000011920929, y: 0.39622226, z: -0.00000011920929}
+  m_Size: {x: 3.4922519, y: 0.7898608, z: 1.6570759}
+  m_Center: {x: 0.00000017881393, y: 0.39622226, z: -0.00000011920929}
 --- !u!65 &203019829891575745
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -132,5 +132,5 @@ BoxCollider:
   m_ProvidesContacts: 1
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.7645125, y: 0.7898608, z: 1.4809891}
-  m_Center: {x: 0.00000011920929, y: 0.39622226, z: -0.00000011920929}
+  m_Size: {x: 3.4922519, y: 0.7898608, z: 1.6570759}
+  m_Center: {x: 0.00000017881393, y: 0.39622226, z: -0.00000011920929}
