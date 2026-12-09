@@ -1093,7 +1093,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
-  hazardMode: 2
+  hazardMode: 0
   speedThreshold: 10
   stopDuration: 2
   onKillTriggered:

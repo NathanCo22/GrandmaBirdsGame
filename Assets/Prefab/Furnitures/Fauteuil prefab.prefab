@@ -90,21 +90,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5783838554968786935, guid: 47e5b429d5954a143bb56a609eb58547,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: -5083624924027440414, guid: 47e5b429d5954a143bb56a609eb58547,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7aca77f5c0285424cba79f2cc38fbbb0, type: 2}
+    - target: {fileID: -1312221192732969904, guid: 47e5b429d5954a143bb56a609eb58547,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 47e5b429d5954a143bb56a609eb58547,
         type: 3}
       propertyPath: m_Name
       value: Fauteuil
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 47e5b429d5954a143bb56a609eb58547,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 7262517911936081004, guid: 47e5b429d5954a143bb56a609eb58547,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7aca77f5c0285424cba79f2cc38fbbb0, type: 2}
+    - target: {fileID: 8763156147025856730, guid: 47e5b429d5954a143bb56a609eb58547,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 8801775465800170530, guid: 47e5b429d5954a143bb56a609eb58547,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
