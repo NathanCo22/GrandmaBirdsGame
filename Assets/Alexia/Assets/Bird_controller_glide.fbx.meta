@@ -36,7 +36,7 @@ ModelImporter:
       takeName: Armature|A_Flapping
       internalID: 1444970250143663691
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 19
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
       takeName: Armature|A_gliding
       internalID: 3004718966736319119
       firstFrame: 0
-      lastFrame: 105
+      lastFrame: 104
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
