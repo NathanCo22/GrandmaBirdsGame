@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: 2528059fbfb60df45aada4f28384d0fe
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _Stats123: {fileID: 2800000, guid: 9da44c525939ea9498492daa815e790b, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
