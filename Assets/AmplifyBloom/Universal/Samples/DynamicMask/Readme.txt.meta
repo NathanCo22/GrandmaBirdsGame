@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 61d5cffbf37c3caddaa0451dd023a178
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Readme.txt
+  uploadId: 1070878

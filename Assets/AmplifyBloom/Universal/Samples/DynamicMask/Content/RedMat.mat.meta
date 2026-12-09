@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 20815560ff64a7243a87506b75f8f32c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Content/RedMat.mat
+  uploadId: 1070878

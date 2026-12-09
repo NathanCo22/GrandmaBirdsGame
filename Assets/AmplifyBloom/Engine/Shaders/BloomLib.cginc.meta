@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: f782f1bec37d58142b7029703e01e475
+timeCreated: 1447410955
+licenseType: Store
+ShaderImporter:
+  defaultTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Engine/Shaders/BloomLib.cginc
+  uploadId: 1070878

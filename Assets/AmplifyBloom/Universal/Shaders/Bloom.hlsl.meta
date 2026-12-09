@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: b70e962a4589eba4981502ab949ac5b8
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Shaders/Bloom.hlsl
+  uploadId: 1070878

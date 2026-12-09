@@ -1,0 +1,30 @@
+{
+    "name": "AmplifyBloom.Universal.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Unity.RenderPipelines.Core.Editor",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "AmplifyBloom.Editor",
+        "AmplifyBloom.Runtime",
+        "AmplifyBloom.Universal"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "14.0.0",
+            "define": "HAS_UNIVERSAL_RENDER_PIPELINE"
+        }
+    ],
+    "noEngineReferences": false
+}

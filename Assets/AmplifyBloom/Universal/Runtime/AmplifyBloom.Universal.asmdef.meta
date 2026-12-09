@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 6ecb0fd88dbc4f4e8e0b8edba5f00c7e
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Runtime/AmplifyBloom.Universal.asmdef
+  uploadId: 1070878

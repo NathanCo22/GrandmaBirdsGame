@@ -11,6 +11,7 @@ Shader "HeliceSHader"
 		[HDR] _Ampule1( "Ampule 1", Color ) = ( 1, 0, 0, 0 )
 		[HDR] _Ampule2( "Ampule 2", Color ) = ( 0, 1, 0.01192141, 0 )
 		[HDR] _Ampule3( "Ampule 3", Color ) = ( 0, 0.03121901, 1, 0 )
+		_Ampouleeteintes( "Ampouleeteintes", Color ) = ( 1, 1, 1, 0 )
 
 
 		//_TransmissionShadow( "Transmission Shadow", Range( 0, 1 ) ) = 0.5
@@ -414,6 +415,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -681,6 +683,10 @@ Shader "HeliceSHader"
 
 				float2 uv_Albedo = input.ase_texcoord7.xy * _Albedo_ST.xy + _Albedo_ST.zw;
 				float4 tex2DNode12 = SAMPLE_TEXTURE2D( _Albedo, sampler_Albedo, uv_Albedo );
+				float temp_output_38_0 = ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_39_0 = ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_40_0 = ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) );
+				float3 lerpResult53 = lerp( tex2DNode12.rgb , _Ampouleeteintes.rgb , ( temp_output_38_0 + temp_output_39_0 + temp_output_40_0 ));
 				
 				float2 uv_MRH = input.ase_texcoord7.xy * _MRH_ST.xy + _MRH_ST.zw;
 				float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MRH, sampler_MRH, uv_MRH );
@@ -702,13 +708,13 @@ Shader "HeliceSHader"
 				#endif
 				
 
-				float3 BaseColor = tex2DNode12.rgb;
+				float3 BaseColor = lerpResult53;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = staticSwitch17;
 				float Smoothness = staticSwitch18;
 				float Occlusion = 1;
-				float3 Emission = ( ( _Ampule1.rgb * ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule2.rgb * ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule3.rgb * ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) ) ) );
+				float3 Emission = ( ( _Ampule1.rgb * temp_output_38_0 ) + ( _Ampule2.rgb * temp_output_39_0 ) + ( _Ampule3.rgb * temp_output_40_0 ) );
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
@@ -1092,6 +1098,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -1402,6 +1409,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -1685,6 +1693,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -1877,10 +1886,14 @@ Shader "HeliceSHader"
 
 				float2 uv_Albedo = input.ase_texcoord3.xy * _Albedo_ST.xy + _Albedo_ST.zw;
 				float4 tex2DNode12 = SAMPLE_TEXTURE2D( _Albedo, sampler_Albedo, uv_Albedo );
+				float temp_output_38_0 = ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_39_0 = ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_40_0 = ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) );
+				float3 lerpResult53 = lerp( tex2DNode12.rgb , _Ampouleeteintes.rgb , ( temp_output_38_0 + temp_output_39_0 + temp_output_40_0 ));
 				
 
-				float3 BaseColor = tex2DNode12.rgb;
-				float3 Emission = ( ( _Ampule1.rgb * ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule2.rgb * ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule3.rgb * ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) ) ) );
+				float3 BaseColor = lerpResult53;
+				float3 Emission = ( ( _Ampule1.rgb * temp_output_38_0 ) + ( _Ampule2.rgb * temp_output_39_0 ) + ( _Ampule3.rgb * temp_output_40_0 ) );
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
@@ -1977,6 +1990,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -2155,9 +2169,10 @@ Shader "HeliceSHader"
 
 				float2 uv_Albedo = input.ase_texcoord1.xy * _Albedo_ST.xy + _Albedo_ST.zw;
 				float4 tex2DNode12 = SAMPLE_TEXTURE2D( _Albedo, sampler_Albedo, uv_Albedo );
+				float3 lerpResult53 = lerp( tex2DNode12.rgb , _Ampouleeteintes.rgb , ( ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) ) + ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) ) + ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) ) ));
 				
 
-				float3 BaseColor = tex2DNode12.rgb;
+				float3 BaseColor = lerpResult53;
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
@@ -2282,6 +2297,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -2764,6 +2780,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -3028,6 +3045,10 @@ Shader "HeliceSHader"
 
 				float2 uv_Albedo = input.ase_texcoord7.xy * _Albedo_ST.xy + _Albedo_ST.zw;
 				float4 tex2DNode12 = SAMPLE_TEXTURE2D( _Albedo, sampler_Albedo, uv_Albedo );
+				float temp_output_38_0 = ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_39_0 = ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) );
+				float temp_output_40_0 = ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) );
+				float3 lerpResult53 = lerp( tex2DNode12.rgb , _Ampouleeteintes.rgb , ( temp_output_38_0 + temp_output_39_0 + temp_output_40_0 ));
 				
 				float2 uv_MRH = input.ase_texcoord7.xy * _MRH_ST.xy + _MRH_ST.zw;
 				float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MRH, sampler_MRH, uv_MRH );
@@ -3049,13 +3070,13 @@ Shader "HeliceSHader"
 				#endif
 				
 
-				float3 BaseColor = tex2DNode12.rgb;
+				float3 BaseColor = lerpResult53;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = staticSwitch17;
 				float Smoothness = staticSwitch18;
 				float Occlusion = 1;
-				float3 Emission = ( ( _Ampule1.rgb * ( 1.0 - step( ( tex2DNode12.r - ( tex2DNode12.g + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule2.rgb * ( 1.0 - step( ( tex2DNode12.g - ( tex2DNode12.r + tex2DNode12.b ) ) , 0.5 ) ) ) + ( _Ampule3.rgb * ( 1.0 - step( ( tex2DNode12.b - ( tex2DNode12.r + tex2DNode12.g ) ) , 0.5 ) ) ) );
+				float3 Emission = ( ( _Ampule1.rgb * temp_output_38_0 ) + ( _Ampule2.rgb * temp_output_39_0 ) + ( _Ampule3.rgb * temp_output_40_0 ) );
 				float Alpha = 1;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
@@ -3305,6 +3326,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -3589,6 +3611,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -3886,6 +3909,7 @@ Shader "HeliceSHader"
 
 			CBUFFER_START(UnityPerMaterial)
 			float4 _Albedo_ST;
+			float4 _Ampouleeteintes;
 			float4 _MRH_ST;
 			float4 _Ampule1;
 			float4 _Ampule2;
@@ -4109,6 +4133,9 @@ Version=19914
 {"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":38,"pos":[-216,-928],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":47,"pos":[160,-640],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":48,"pos":[456,-840],"params":["Inherit","True","3","3","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","2","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":50,"pos":[856,-752],"params":["Inherit","False","Property","_Ampouleeteintes","Ampouleeteintes","7","0","Create","True","0","0","0","False","0","False","Object","-1","","1,1,1,0","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.LerpOp, AmplifyShaderEditor","id":53,"pos":[648,-232],"params":["Inherit","True","3","0","FLOAT3","0,0,0","False","1","FLOAT3","0,0,0","False","2","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":49,"pos":[368,-528],"params":["Inherit","True","3","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":0,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ExtraPrePass","0","0","ExtraPrePass","6","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","0","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ShadowCaster","0","2","ShadowCaster","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","False","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=ShadowCaster","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":3,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","DepthOnly","0","3","DepthOnly","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","True","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=DepthOnly","False","False","0","","0","0","Standard","0","True","0"]}
@@ -4154,9 +4181,15 @@ Version=19914
 {"wire":[48,0,45,0]}
 {"wire":[48,1,46,0]}
 {"wire":[48,2,47,0]}
-{"wire":[1,0,12,5]}
+{"wire":[53,0,12,5]}
+{"wire":[53,1,50,5]}
+{"wire":[53,2,49,0]}
+{"wire":[49,0,38,0]}
+{"wire":[49,1,39,0]}
+{"wire":[49,2,40,0]}
+{"wire":[1,0,53,0]}
 {"wire":[1,3,17,0]}
 {"wire":[1,4,18,0]}
 {"wire":[1,2,48,0]}
 ASEEND*/
-//CHKSM=157AE4550657CC3F2F70E5E535D2F49F28900AEB
+//CHKSM=7CDAE95CAF99B66A54F480F81265A5AF2751BE87

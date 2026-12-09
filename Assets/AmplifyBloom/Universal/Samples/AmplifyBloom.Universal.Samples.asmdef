@@ -1,0 +1,33 @@
+{
+    "name": "AmplifyBloom.Universal.Samples",
+    "rootNamespace": "",
+    "references": [
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "AmplifyBloom.Runtime",
+        "AmplifyBloom.Universal",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "HAS_UNIVERSAL_RENDER_PIPELINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "AMPLIFY_BLOOM_INPUT_SYSTEM"
+        },
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "14.0.0",
+            "define": "HAS_UNIVERSAL_RENDER_PIPELINE"
+        }
+    ],
+    "noEngineReferences": false
+}

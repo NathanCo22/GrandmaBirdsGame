@@ -55,8 +55,9 @@ Material:
     - _SetMetalto0: 0
     - _SpecularHighlights: 1
     m_Colors:
-    - _Ampule1: {r: 1, g: 0, b: 0, a: 0}
+    - _Ampouleeteintes: {r: 1, g: 1, b: 1, a: 0}
+    - _Ampule1: {r: 0, g: 0.6131517, b: 9.734286, a: 0}
     - _Ampule2: {r: 0, g: 1, b: 0.01192141, a: 0}
-    - _Ampule3: {r: 0, g: 0.03121901, b: 1, a: 0}
+    - _Ampule3: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

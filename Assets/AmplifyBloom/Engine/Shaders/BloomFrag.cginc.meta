@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 665ebe3047c653a49b9e5488b22582d8
+timeCreated: 1449156532
+licenseType: Store
+ShaderImporter:
+  defaultTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Engine/Shaders/BloomFrag.cginc
+  uploadId: 1070878

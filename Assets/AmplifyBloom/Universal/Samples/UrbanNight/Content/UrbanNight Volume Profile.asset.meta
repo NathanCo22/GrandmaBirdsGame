@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 98b4ee5a3b5583840afafb7626edf707
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/UrbanNight/Content/UrbanNight Volume Profile.asset
+  uploadId: 1070878

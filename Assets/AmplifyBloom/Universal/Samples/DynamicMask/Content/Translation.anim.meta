@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 15010500dcbf36e4fb995b0b65237488
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Content/Translation.anim
+  uploadId: 1070878

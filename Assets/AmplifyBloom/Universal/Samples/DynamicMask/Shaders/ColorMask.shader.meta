@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 1c882d97428347d2b423e265be3561c9
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Shaders/ColorMask.shader
+  uploadId: 1070878

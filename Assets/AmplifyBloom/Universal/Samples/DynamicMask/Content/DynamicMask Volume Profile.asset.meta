@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b852d6ae0e7e7ec4eb810bd7971d6153
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Content/DynamicMask Volume Profile.asset
+  uploadId: 1070878

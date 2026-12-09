@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 7cace48c89959be4a8465a2d3a8ac041
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Engine/Runtime/AmplifyBloomEngine.cs
+  uploadId: 1070878

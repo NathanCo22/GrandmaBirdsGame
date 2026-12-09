@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: ce3e5147e4a44046851108f1ecf16927
+timeCreated: 1448905484
+licenseType: Store
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/UrbanNight/Scripts/UrbanNightInput.cs
+  uploadId: 1070878

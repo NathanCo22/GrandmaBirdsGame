@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: ddbd53136e37f31459bcef37caf18e52
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Defaults/AmplifyBloom.Universal.DefaultResources.asset
+  uploadId: 1070878

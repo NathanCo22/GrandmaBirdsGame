@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 806fda0d79314cfa883cfaae86eeb3f5
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Readme-Universal.txt
+  uploadId: 1070878

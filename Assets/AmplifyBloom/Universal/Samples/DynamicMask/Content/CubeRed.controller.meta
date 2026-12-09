@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5df8ea2d64c530456727e25cb4415225
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/Content/CubeRed.controller
+  uploadId: 1070878

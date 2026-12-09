@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1f8ee2ea3adba40448dd5a4dbd76f367
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 112000000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/UrbanNight/UrbanNight/LightingData.asset
+  uploadId: 1070878

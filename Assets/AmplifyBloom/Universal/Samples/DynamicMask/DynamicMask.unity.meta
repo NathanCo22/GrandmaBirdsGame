@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 050128560b80e0f44a1df872ef47b33e
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415522
+  packageName: Amplify Bloom URP
+  packageVersion: 1.4.2
+  assetPath: Assets/AmplifyBloom/Universal/Samples/DynamicMask/DynamicMask.unity
+  uploadId: 1070878
