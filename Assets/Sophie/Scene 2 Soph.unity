@@ -3767,7 +3767,7 @@ PrefabInstance:
     - target: {fileID: 6263655695768923328, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.77
+      value: -46.06
       objectReference: {fileID: 0}
     - target: {fileID: 6263655695768923328, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -3777,7 +3777,7 @@ PrefabInstance:
     - target: {fileID: 6263655695768923328, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.09
+      value: -3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6263655695768923328, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -5708,6 +5708,74 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 049a25e4520f0304d9c091897ae2deea, type: 3}
+--- !u!1001 &627483149
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6657870932831669027, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_Name
+      value: Etagere Exterieure Prefab (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -39.19505
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.30550632
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.1837215
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7571633629962336143, guid: e6a5d42d990592b4bb62ac4238118bc9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e6a5d42d990592b4bb62ac4238118bc9, type: 3}
 --- !u!1001 &640397623
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21638,3 +21706,4 @@ SceneRoots:
   - {fileID: 7032037391501367685}
   - {fileID: 1207701209415143557}
   - {fileID: 4803781535095388766}
+  - {fileID: 627483149}
