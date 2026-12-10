@@ -13,13 +13,13 @@ GameObject:
   - component: {fileID: 540385553911231645}
   - component: {fileID: 4610651200710466800}
   - component: {fileID: 4628345524865822333}
-  - component: {fileID: 5067382073850152387}
+  - component: {fileID: 2095258780375978072}
   m_Layer: 0
   m_Name: Chaise_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &7935837607579713216
 Transform:
@@ -121,7 +121,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.42, y: 0.48, z: 0.1}
   m_Center: {x: 0, y: 0.23, z: 0.23}
---- !u!114 &5067382073850152387
+--- !u!114 &2095258780375978072
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -130,19 +130,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 2456791035471213676}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36b2bef3effe03e45b0cb3a5969d7bc9, type: 3}
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BirdDeathSystem
-  fadeScreen: {fileID: 0}
-  bird: {fileID: 0}
-  respawnPoint: {fileID: 0}
-  decalShooter: {fileID: 0}
-  deathScreenDuration: 2
-  reincarnationWaitTime: 1
-  UniversalDeathEffects:
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
     m_PersistentCalls:
       m_Calls: []
-  OnRespawnEffects:
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &7803728545414472299
@@ -208,16 +208,36 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9a264d8e99dd3db41b354d2e38db4248, type: 2}
+    - target: {fileID: -7959859367283756069, guid: dee9c6f8bc4134b4a987ef7657f88fde,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: -466329591000292508, guid: dee9c6f8bc4134b4a987ef7657f88fde,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: dee9c6f8bc4134b4a987ef7657f88fde,
         type: 3}
       propertyPath: m_Name
       value: Chaise
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: dee9c6f8bc4134b4a987ef7657f88fde,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 3166914509978946601, guid: dee9c6f8bc4134b4a987ef7657f88fde,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9a264d8e99dd3db41b354d2e38db4248, type: 2}
+    - target: {fileID: 5628951408500077393, guid: dee9c6f8bc4134b4a987ef7657f88fde,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 6745302439343835087, guid: dee9c6f8bc4134b4a987ef7657f88fde,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
