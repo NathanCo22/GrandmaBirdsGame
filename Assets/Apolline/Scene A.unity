@@ -6235,7 +6235,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: ccd5dfecbc0ee3d4ab8e7da372150af2,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -21.146482
+      value: -23.396482
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ccd5dfecbc0ee3d4ab8e7da372150af2,
         type: 3}
@@ -8225,6 +8225,74 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1001 &748268306
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5937035640638043294, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_Name
+      value: Cat animed
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 34.76392
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.57
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -21.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -180
+      objectReference: {fileID: 0}
+    - target: {fileID: 6426433091130109476, guid: c88cc0cfbfb56da4399227a203a4907c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c88cc0cfbfb56da4399227a203a4907c, type: 3}
 --- !u!43 &750465107
 Mesh:
   m_ObjectHideFlags: 0
@@ -16567,12 +16635,12 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 865db872642dd6c4d87f4d1a5dd9c940,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 37.872738
+      value: 36.122738
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 865db872642dd6c4d87f4d1a5dd9c940,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5000001
+      value: 1.2500001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 865db872642dd6c4d87f4d1a5dd9c940,
         type: 3}
@@ -19195,7 +19263,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 2808c18e3a57615418b312f3fbbf9dba,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 38.07648
+      value: 36.07648
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2808c18e3a57615418b312f3fbbf9dba,
         type: 3}
@@ -19205,7 +19273,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 2808c18e3a57615418b312f3fbbf9dba,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -21.027348
+      value: -22.527348
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2808c18e3a57615418b312f3fbbf9dba,
         type: 3}
@@ -24800,3 +24868,4 @@ SceneRoots:
   - {fileID: 211577483}
   - {fileID: 1333032876}
   - {fileID: 1195245083}
+  - {fileID: 748268306}
