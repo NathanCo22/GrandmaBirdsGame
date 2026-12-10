@@ -44,7 +44,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TextureSample0:
-        m_Texture: {fileID: 2800000, guid: ac8a7cd734a42c542866cd2aaf8022a6, type: 3}
+        m_Texture: {fileID: 2800000, guid: 0a416270020931a449a7bb648ed40460, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TextureSample1:
@@ -56,7 +56,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TextureSample3:
-        m_Texture: {fileID: 2800000, guid: ac8a7cd734a42c542866cd2aaf8022a6, type: 3}
+        m_Texture: {fileID: 2800000, guid: d3f0ce390faf65f42ba69f6a0e049983, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -86,6 +86,8 @@ Material:
     - _SeltRoughTo0: 0
     - _SetMetalto0: 0
     - _SpecularHighlights: 1
+    - _Speed_GA: 2
+    - _Speed_PA: 0.2
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -98,5 +100,7 @@ Material:
     - _ColorBroken: {r: 1, g: 0, b: 0, a: 0}
     - _ColorDamaged: {r: 1, g: 0.6787676, b: 0, a: 0}
     - _ColorFull: {r: 0, g: 1, b: 0.043819413, a: 0}
+    - _pivot: {r: 0.5, g: 0.452, b: 0, a: 0}
+    - _pivot1: {r: 0.501, g: 0.448, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
