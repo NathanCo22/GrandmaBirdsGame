@@ -68,6 +68,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: P_bubble3
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e14c5fc4f903b07468e341e0c77f59b5,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
