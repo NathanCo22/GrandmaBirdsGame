@@ -12,12 +12,13 @@ GameObject:
   - component: {fileID: 2027087480241325642}
   - component: {fileID: 3178506693930037212}
   - component: {fileID: 8546971500931970692}
+  - component: {fileID: 3499870109218820699}
   m_Layer: 0
   m_Name: Grattoir2_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &8787153361779167609
 Transform:
@@ -54,6 +55,9 @@ MonoBehaviour:
   deathScreenDuration: 2
   reincarnationWaitTime: 1
   UniversalDeathEffects:
+    m_PersistentCalls:
+      m_Calls: []
+  OnRespawnEffects:
     m_PersistentCalls:
       m_Calls: []
 --- !u!65 &3178506693930037212
@@ -98,6 +102,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.4, y: 1.1, z: 0.4}
   m_Center: {x: 0, y: 0.55, z: 0}
+--- !u!114 &3499870109218820699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4064498093818714276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &4163907877343889232
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -165,6 +193,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Grattoir 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 517a3ad08861bb348aafd80b7865531d,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

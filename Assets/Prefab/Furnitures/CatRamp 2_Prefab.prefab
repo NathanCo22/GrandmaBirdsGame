@@ -9,13 +9,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7911243591241095708}
-  - component: {fileID: 5936925395280852421}
+  - component: {fileID: 3573413997028925639}
   m_Layer: 0
   m_Name: CatRamp 2_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &7911243591241095708
 Transform:
@@ -34,7 +34,7 @@ Transform:
   - {fileID: 5552951930473189559}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5936925395280852421
+--- !u!114 &3573413997028925639
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -43,16 +43,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 7658055051778798449}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36b2bef3effe03e45b0cb3a5969d7bc9, type: 3}
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BirdDeathSystem
-  fadeScreen: {fileID: 0}
-  bird: {fileID: 0}
-  respawnPoint: {fileID: 0}
-  decalShooter: {fileID: 0}
-  deathScreenDuration: 2
-  reincarnationWaitTime: 1
-  UniversalDeathEffects:
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &4422924407903115749
@@ -122,6 +125,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Ramp2Collider
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 970a0773de0556249a98681ec3c92d7f,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -233,6 +241,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Cat Rampe 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c867541540841174888548e13a20d0fc,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

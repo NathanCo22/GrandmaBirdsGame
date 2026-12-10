@@ -11,12 +11,13 @@ GameObject:
   - component: {fileID: 6869434065299467599}
   - component: {fileID: 2982984086783694733}
   - component: {fileID: 2593837437027144630}
+  - component: {fileID: 3075483196972998984}
   m_Layer: 0
   m_Name: Etagere_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &6869434065299467599
 Transform:
@@ -76,6 +77,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4, y: 2.74, z: 0.74}
   m_Center: {x: 0, y: 0.1, z: 0.02}
+--- !u!114 &3075483196972998984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6110388585568728671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &3322564976061559952
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -134,6 +159,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7640558969779515294, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: -6093592463355912122, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -144,10 +174,25 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: a5882e180ca0fce4485e7b461b407bcc, type: 2}
+    - target: {fileID: -1599826595754709761, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: -466329591000292508, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
         type: 3}
       propertyPath: m_Name
       value: Etagere
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 6745302439343835087, guid: 5f0c369ee8b31604d8aedcc0bd4dafa3,
         type: 3}

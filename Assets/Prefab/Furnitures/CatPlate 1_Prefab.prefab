@@ -11,13 +11,13 @@ GameObject:
   - component: {fileID: 411884993265081053}
   - component: {fileID: 7968089715433827695}
   - component: {fileID: 2094499849142136329}
-  - component: {fileID: 2746671000719212479}
+  - component: {fileID: 1705514291293106015}
   m_Layer: 0
   m_Name: CatPlate 1_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &411884993265081053
 Transform:
@@ -77,7 +77,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9, y: 0.31, z: 0.54}
   m_Center: {x: 0, y: -0.09, z: 0.32}
---- !u!114 &2746671000719212479
+--- !u!114 &1705514291293106015
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -86,16 +86,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 6617013822979217363}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36b2bef3effe03e45b0cb3a5969d7bc9, type: 3}
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BirdDeathSystem
-  fadeScreen: {fileID: 0}
-  bird: {fileID: 0}
-  respawnPoint: {fileID: 0}
-  decalShooter: {fileID: 0}
-  deathScreenDuration: 2
-  reincarnationWaitTime: 1
-  UniversalDeathEffects:
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &3595943706854570035
@@ -165,6 +168,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Cat Plateforme 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2808c18e3a57615418b312f3fbbf9dba,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

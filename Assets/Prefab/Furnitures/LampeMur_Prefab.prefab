@@ -11,12 +11,13 @@ GameObject:
   - component: {fileID: 5058542739303935563}
   - component: {fileID: 5771773624009762301}
   - component: {fileID: 4437560534262134212}
+  - component: {fileID: 5717990273029137243}
   m_Layer: 0
   m_Name: LampeMur_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &5058542739303935563
 Transform:
@@ -76,6 +77,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.29, y: 0.35, z: 0.22}
   m_Center: {x: -0.08, y: 0.13, z: 0}
+--- !u!114 &5717990273029137243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5709942331806584335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &8389569821582640780
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -134,6 +159,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3133498875991405556, guid: 170aa06347277e6419a64886f05cc5f4,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: -2859109400176981367, guid: 170aa06347277e6419a64886f05cc5f4,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -144,16 +174,36 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3754e865e61b849488c0e40b201f0d27, type: 2}
+    - target: {fileID: -1790981517914978558, guid: 170aa06347277e6419a64886f05cc5f4,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: -313383972273807819, guid: 170aa06347277e6419a64886f05cc5f4,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 170aa06347277e6419a64886f05cc5f4,
         type: 3}
       propertyPath: m_Name
       value: Lampe Murale
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 170aa06347277e6419a64886f05cc5f4,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 4028443047550754314, guid: 170aa06347277e6419a64886f05cc5f4,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3754e865e61b849488c0e40b201f0d27, type: 2}
+    - target: {fileID: 5978630484820356639, guid: 170aa06347277e6419a64886f05cc5f4,
+        type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 8803215414277367534, guid: 170aa06347277e6419a64886f05cc5f4,
         type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

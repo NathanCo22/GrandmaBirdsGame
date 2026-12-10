@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3841232097302104154}
-  - component: {fileID: 5820452961065091520}
+  - component: {fileID: 2963114904535245816}
   m_Layer: 0
   m_Name: TapisDark_Prefab
   m_TagString: Untagged
@@ -33,7 +33,7 @@ Transform:
   - {fileID: 1468645756146348994}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5820452961065091520
+--- !u!114 &2963114904535245816
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,19 +42,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 3704222788564821308}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36b2bef3effe03e45b0cb3a5969d7bc9, type: 3}
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BirdDeathSystem
-  fadeScreen: {fileID: 0}
-  bird: {fileID: 0}
-  respawnPoint: {fileID: 0}
-  decalShooter: {fileID: 0}
-  deathScreenDuration: 2
-  reincarnationWaitTime: 1
-  UniversalDeathEffects:
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
     m_PersistentCalls:
       m_Calls: []
-  OnRespawnEffects:
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &1435263952190805033
@@ -128,7 +128,15 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7659afd4472bd2f439b4dd181f47a24b,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4754533558462612365}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7659afd4472bd2f439b4dd181f47a24b,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2844564816457647321}
   m_SourcePrefab: {fileID: 100100000, guid: 7659afd4472bd2f439b4dd181f47a24b, type: 3}
 --- !u!4 &1468645756146348994 stripped
 Transform:
@@ -136,3 +144,51 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1435263952190805033}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2245744958462798200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7659afd4472bd2f439b4dd181f47a24b,
+    type: 3}
+  m_PrefabInstance: {fileID: 1435263952190805033}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &4754533558462612365
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245744958462798200}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 0, z: 3}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!65 &2844564816457647321
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245744958462798200}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 0, z: 3}
+  m_Center: {x: 0, y: 0, z: 0}
