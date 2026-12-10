@@ -7,8 +7,9 @@ Shader "Smoke"
 		_WimdSpid( "WimdSpid", Range( 0, 2 ) ) = 0.5
 		_WimdStrengh( "WimdStrengh", Range( 0, 10 ) ) = 3.091397
 		_OffsetStrenght( "OffsetStrenght", Range( 0, 0.5 ) ) = 0.5
-		[Toggle( _USEVERTEXCOLOR_ON )] _UseVertexColor( "UseVertexColor", Float ) = 0
-		_SmokeColor( "SmokeColor", Color ) = ( 1, 0, 0, 0 )
+		[Toggle( _VERTEXCOLOR_ON )] _VertexColor( "VertexColor", Float ) = 0
+		_LowMask( "LowMask", Range( 0, 1 ) ) = 1
+		_HighMask( "HighMask", Range( 0, 1 ) ) = 1
 
 
 		//_TransmissionShadow( "Transmission Shadow", Range( 0, 1 ) ) = 0.5
@@ -202,7 +203,7 @@ Shader "Smoke"
 			Name "ForwardLit"
 			Tags { "LightMode"="UniversalForward" }
 
-			Blend One OneMinusSrcAlpha, One OneMinusSrcAlpha
+			Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 			ZWrite On
 			ZTest LEqual
 			Offset 0 , 0
@@ -213,6 +214,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
@@ -230,9 +232,7 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
-			#define ASE_BLEND_MODE 1
+			#define ASE_BLEND_MODE 0
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -364,7 +364,8 @@ Shader "Smoke"
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -412,17 +413,18 @@ Shader "Smoke"
 				#if defined(USE_APV_PROBE_OCCLUSION)
 					float4 probeOcclusion : TEXCOORD6;
 				#endif
-				float4 ase_texcoord7 : TEXCOORD7;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord7 : TEXCOORD7;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -486,51 +488,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -541,7 +506,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -564,32 +529,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord7.xy = input.texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord7.xy = input.texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord7.zw = 0;
@@ -600,7 +551,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -804,38 +755,57 @@ Shader "Smoke"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
-				float2 texCoord14 = input.ase_texcoord7.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord7.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float3 temp_cast_0 = (temp_output_158_0).xxx;
+				
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float3 BaseColor = ( _SmokeColor.rgb * clampResult92 );
+				float3 BaseColor = temp_cast_0;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = 0;
 				float Smoothness = 0.0;
 				float Occlusion = 1;
 				float3 Emission = 0;
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 					float AlphaClipThresholdShadow = 0.5;
@@ -1144,6 +1114,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#pragma multi_compile_instancing
@@ -1155,8 +1126,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -1196,7 +1165,8 @@ Shader "Smoke"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -1212,8 +1182,8 @@ Shader "Smoke"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1221,17 +1191,18 @@ Shader "Smoke"
 			{
 				ASE_SV_POSITION_QUALIFIERS float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 ase_texcoord1 : TEXCOORD1;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord1 : TEXCOORD1;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -1298,51 +1269,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -1353,7 +1287,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -1376,32 +1310,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO( output );
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.ase_texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord1.zw = 0;
@@ -1412,7 +1332,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
 				#else
@@ -1447,8 +1367,8 @@ Shader "Smoke"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -1467,8 +1387,8 @@ Shader "Smoke"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				output.ase_color = input.ase_color;
 				output.ase_texcoord = input.ase_texcoord;
+				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -1508,8 +1428,8 @@ Shader "Smoke"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
+				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -1549,31 +1469,48 @@ Shader "Smoke"
 				float4 ClipPos = ComputeClipSpacePosition( ScreenPosNorm.xy, input.positionCS.z ) * input.positionCS.w;
 				float4 ScreenPos = ComputeScreenPos( ClipPos );
 
-				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 					float AlphaClipThresholdShadow = 0.5;
@@ -1618,6 +1555,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#pragma multi_compile_instancing
@@ -1629,8 +1567,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -1668,7 +1604,8 @@ Shader "Smoke"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -1684,8 +1621,8 @@ Shader "Smoke"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -1693,17 +1630,18 @@ Shader "Smoke"
 			{
 				ASE_SV_POSITION_QUALIFIERS float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 ase_texcoord1 : TEXCOORD1;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord1 : TEXCOORD1;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -1767,51 +1705,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -1822,7 +1723,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -1845,32 +1746,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.ase_texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord1.zw = 0;
@@ -1881,7 +1768,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -1905,8 +1792,8 @@ Shader "Smoke"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -1925,8 +1812,8 @@ Shader "Smoke"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				output.ase_color = input.ase_color;
 				output.ase_texcoord = input.ase_texcoord;
+				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -1966,8 +1853,8 @@ Shader "Smoke"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
+				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2007,31 +1894,48 @@ Shader "Smoke"
 				float4 ClipPos = ComputeClipSpacePosition( ScreenPosNorm.xy, input.positionCS.z ) * input.positionCS.w;
 				float4 ScreenPos = ComputeScreenPos( ClipPos );
 
-				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 				#endif
@@ -2068,6 +1972,7 @@ Shader "Smoke"
 
 			HLSLPROGRAM
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#define ASE_FOG 1
@@ -2077,8 +1982,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -2114,7 +2017,8 @@ Shader "Smoke"
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			struct Attributes
@@ -2137,17 +2041,18 @@ Shader "Smoke"
 					float4 VizUV : TEXCOORD1;
 					float4 LightCoord : TEXCOORD2;
 				#endif
-				float4 ase_texcoord3 : TEXCOORD3;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord3 : TEXCOORD3;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -2211,51 +2116,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -2266,7 +2134,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -2289,32 +2157,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord3.xy = input.texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord3.xy = input.texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord3.zw = 0;
@@ -2325,7 +2179,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -2456,33 +2310,52 @@ Shader "Smoke"
 				float3 PositionRWS = GetCameraRelativePositionWS( input.positionWS );
 				float4 ShadowCoord = shadowCoord;
 
-				float2 texCoord14 = input.ase_texcoord3.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord3.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float3 temp_cast_0 = (temp_output_158_0).xxx;
+				
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float3 BaseColor = ( _SmokeColor.rgb * clampResult92 );
+				float3 BaseColor = temp_cast_0;
 				float3 Emission = 0;
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 				#endif
@@ -2511,7 +2384,7 @@ Shader "Smoke"
 			Name "Universal2D"
 			Tags { "LightMode"="Universal2D" }
 
-			Blend One OneMinusSrcAlpha, One OneMinusSrcAlpha
+			Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 			ZWrite On
 			ZTest LEqual
 			Offset 0 , 0
@@ -2520,6 +2393,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#define ASE_FOG 1
@@ -2529,8 +2403,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -2563,7 +2435,8 @@ Shader "Smoke"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			struct Attributes
@@ -2571,8 +2444,8 @@ Shader "Smoke"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -2580,17 +2453,18 @@ Shader "Smoke"
 			{
 				float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 ase_texcoord1 : TEXCOORD1;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord1 : TEXCOORD1;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -2654,51 +2528,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -2709,7 +2546,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -2732,32 +2569,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID( input, output );
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO( output );
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.ase_texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord1.zw = 0;
@@ -2768,7 +2591,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -2792,8 +2615,8 @@ Shader "Smoke"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -2812,8 +2635,8 @@ Shader "Smoke"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				output.ase_color = input.ase_color;
 				output.ase_texcoord = input.ase_texcoord;
+				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -2853,8 +2676,8 @@ Shader "Smoke"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
+				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -2887,32 +2710,51 @@ Shader "Smoke"
 				float3 PositionRWS = GetCameraRelativePositionWS( input.positionWS );
 				float4 ShadowCoord = shadowCoord;
 
-				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float3 temp_cast_0 = (temp_output_158_0).xxx;
+				
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float3 BaseColor = ( _SmokeColor.rgb * clampResult92 );
-				float Alpha = clampResult92;
+				float3 BaseColor = temp_cast_0;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 				#endif
@@ -2943,6 +2785,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#pragma shader_feature_local_fragment _SCREENSPACEREFLECTIONS_OFF
@@ -2955,8 +2798,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -3010,7 +2851,8 @@ Shader "Smoke"
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -3037,17 +2879,18 @@ Shader "Smoke"
 				float3 positionWS : TEXCOORD0;
 				half3 normalWS : TEXCOORD1;
 				float4 tangentWS : TEXCOORD2; // holds terrainUV ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
-				float4 ase_texcoord3 : TEXCOORD3;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord3 : TEXCOORD3;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -3111,51 +2954,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -3166,7 +2972,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -3189,32 +2995,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord3.xy = input.texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord3.xy = input.texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord3.zw = 0;
@@ -3224,7 +3016,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -3379,33 +3171,50 @@ Shader "Smoke"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
-				float2 texCoord14 = input.ase_texcoord3.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord3.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
 				float3 Normal = float3(0, 0, 1);
 				float Smoothness = 0.0;
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 				#endif
@@ -3474,7 +3283,7 @@ Shader "Smoke"
 			Name "GBuffer"
 			Tags { "LightMode"="UniversalGBuffer" }
 
-			Blend One OneMinusSrcAlpha, One OneMinusSrcAlpha
+			Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 			ZWrite On
 			ZTest LEqual
 			Offset 0 , 0
@@ -3484,6 +3293,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#pragma shader_feature_local_fragment _RECEIVE_SHADOWS_OFF
 			#pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
@@ -3500,8 +3310,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -3614,7 +3422,8 @@ Shader "Smoke"
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -3657,17 +3466,18 @@ Shader "Smoke"
 				#if defined(USE_APV_PROBE_OCCLUSION)
 					float4 probeOcclusion : TEXCOORD6;
 				#endif
-				float4 ase_texcoord7 : TEXCOORD7;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord7 : TEXCOORD7;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -3737,51 +3547,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -3792,7 +3565,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -3815,32 +3588,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord7.xy = input.texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord7.xy = input.texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord7.zw = 0;
@@ -3850,7 +3609,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -4046,38 +3805,57 @@ Shader "Smoke"
 					BitangentWS = cross(NormalWS, -TangentWS);
 				#endif
 
-				float2 texCoord14 = input.ase_texcoord7.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord7.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float3 temp_cast_0 = (temp_output_158_0).xxx;
+				
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				float3 BaseColor = ( _SmokeColor.rgb * clampResult92 );
+				float3 BaseColor = temp_cast_0;
 				float3 Normal = float3(0, 0, 1);
 				float3 Specular = 0.5;
 				float Metallic = 0;
 				float Smoothness = 0.0;
 				float Occlusion = 1;
 				float3 Emission = 0;
-				float Alpha = clampResult92;
+				float Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					float AlphaClipThreshold = _Cutoff;
 					float AlphaClipThresholdShadow = 0.5;
@@ -4255,6 +4033,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#pragma multi_compile_instancing
@@ -4265,8 +4044,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -4304,7 +4081,8 @@ Shader "Smoke"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -4320,8 +4098,8 @@ Shader "Smoke"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -4329,17 +4107,18 @@ Shader "Smoke"
 			{
 				ASE_SV_POSITION_QUALIFIERS float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 ase_texcoord1 : TEXCOORD1;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord1 : TEXCOORD1;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -4403,51 +4182,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -4458,7 +4200,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -4489,32 +4231,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.ase_texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord1.zw = 0;
@@ -4525,7 +4253,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -4548,8 +4276,8 @@ Shader "Smoke"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -4568,8 +4296,8 @@ Shader "Smoke"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				output.ase_color = input.ase_color;
 				output.ase_texcoord = input.ase_texcoord;
+				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -4609,8 +4337,8 @@ Shader "Smoke"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
+				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -4642,31 +4370,48 @@ Shader "Smoke"
 				float4 ScreenPosNorm = float4( GetNormalizedScreenSpaceUV( input.positionCS ), input.positionCS.zw );
 				float4 ClipPos = ComputeClipSpacePosition( ScreenPosNorm.xy, input.positionCS.z ) * input.positionCS.w;
 
-				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				surfaceDescription.Alpha = clampResult92;
+				surfaceDescription.Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					surfaceDescription.AlphaClipThreshold = _Cutoff;
 				#endif
@@ -4701,6 +4446,7 @@ Shader "Smoke"
 			HLSLPROGRAM
 
 			#define ASE_GEOMETRY
+			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define _NORMAL_DROPOFF_TS 1
 			#define ASE_SCREEN_SPACE_REFLECTIONS
 			#pragma multi_compile_instancing
@@ -4711,8 +4457,6 @@ Shader "Smoke"
 			#pragma hull HullFunction
 			#pragma domain DomainFunction
 			#define ASE_LENGTH_TESSELLATION
-			#define ASE_OPAQUE_KEEP_ALPHA
-			#define _SURFACE_TYPE_TRANSPARENT 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -4750,7 +4494,8 @@ Shader "Smoke"
 
 			#define ASE_NEEDS_TEXTURE_COORDINATES0
 			#define ASE_NEEDS_VERT_NORMAL
-			#pragma shader_feature_local _USEVERTEXCOLOR_ON
+			#define ASE_NEEDS_FRAG_COLOR
+			#pragma shader_feature_local _VERTEXCOLOR_ON
 
 
 			#if defined(ASE_WRITE_DEPTH_CONSERVATIVE) && (SHADER_TARGET >= 45)
@@ -4766,8 +4511,8 @@ Shader "Smoke"
 				float4 positionOS : POSITION;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 
@@ -4775,17 +4520,18 @@ Shader "Smoke"
 			{
 				ASE_SV_POSITION_QUALIFIERS float4 positionCS : SV_POSITION;
 				float3 positionWS : TEXCOORD0;
-				float4 ase_texcoord1 : TEXCOORD1;
 				float4 ase_color : COLOR;
+				float4 ase_texcoord1 : TEXCOORD1;
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
 			CBUFFER_START(UnityPerMaterial)
-			float4 _SmokeColor;
 			float _WimdSpid;
 			float _WimdStrengh;
 			float _OffsetStrenght;
+			float _HighMask;
+			float _LowMask;
 			float _AlphaClip;
 			float _Cutoff;
 			#ifdef ASE_TRANSMISSION
@@ -4849,51 +4595,14 @@ Shader "Smoke"
 				return 130.0 * dot( m, g );
 			}
 			
-			inline float noise_randomValue (float2 uv) { return frac(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453); }
-			inline float noise_interpolate (float a, float b, float t) { return (1.0-t)*a + (t*b); }
-			inline float valueNoise (float2 uv)
-			{
-				float2 i = floor(uv);
-				float2 f = frac( uv );
-				f = f* f * (3.0 - 2.0 * f);
-				uv = abs( frac(uv) - 0.5);
-				float2 c0 = i + float2( 0.0, 0.0 );
-				float2 c1 = i + float2( 1.0, 0.0 );
-				float2 c2 = i + float2( 0.0, 1.0 );
-				float2 c3 = i + float2( 1.0, 1.0 );
-				float r0 = noise_randomValue( c0 );
-				float r1 = noise_randomValue( c1 );
-				float r2 = noise_randomValue( c2 );
-				float r3 = noise_randomValue( c3 );
-				float bottomOfGrid = noise_interpolate( r0, r1, f.x );
-				float topOfGrid = noise_interpolate( r2, r3, f.x );
-				float t = noise_interpolate( bottomOfGrid, topOfGrid, f.y );
-				return t;
-			}
-			
-			float SimpleNoise(float2 UV)
-			{
-				float t = 0.0;
-				float freq = pow( 2.0, float( 0 ) );
-				float amp = pow( 0.5, float( 3 - 0 ) );
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(1));
-				amp = pow(0.5, float(3-1));
-				t += valueNoise( UV/freq )*amp;
-				freq = pow(2.0, float(2));
-				amp = pow(0.5, float(3-2));
-				t += valueNoise( UV/freq )*amp;
-				return t;
-			}
-			
-			float2 voronoihash54( float2 p )
+			float2 voronoihash149( float2 p )
 			{
 			
 				p = float2( dot( p, float2( 127.1, 311.7 ) ), dot( p, float2( 269.5, 183.3 ) ) );
 				return frac( sin( p ) *43758.5453);
 			}
 			
-			float voronoi54( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
+			float voronoi149( float2 v, float time, inout float2 id, inout float2 mr, float smoothness, inout float2 smoothId )
 			{
 				float2 n = floor( v );
 				float2 f = frac( v );
@@ -4904,7 +4613,7 @@ Shader "Smoke"
 					for ( i = -1; i <= 1; i++ )
 					{
 						float2 g = float2( i, j );
-						float2 o = voronoihash54( n + g );
+						float2 o = voronoihash149( n + g );
 						o = ( sin( time + o * 6.2831 ) * 0.5 + 0.5 ); float2 r = f - g - o;
 						float d = 0.5 * dot( r, r );
 						if( d<F1 ) {
@@ -4935,32 +4644,18 @@ Shader "Smoke"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
-				#else
-				float staticSwitch53 = _WimdSpid;
-				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
 				float2 texCoord14 = input.ase_texcoord.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
 				float2 break76 = SUV74;
 				float SV78 = break76.y;
 				float2 appendResult21 = (float2(( mulTime23 + SV78 ) , 0.0));
-				float staticSwitch52 = ( float )0;
-				#ifdef _USEVERTEXCOLOR_ON
-				{
-					staticSwitch52 = input.ase_color.r;
-				}
-				#else
-				{
-					staticSwitch52 = _WimdStrengh;
-				}
-				#endif
-				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( staticSwitch52 - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
+				float simplePerlin2D13 = snoise( appendResult21* (0.0 + ( _WimdStrengh - 0.0 ) * ( 50.0 - 0.0 ) / ( 10.0 - 0.0 ) ) );
 				simplePerlin2D13 = simplePerlin2D13*0.5 + 0.5;
+				float V17 = texCoord14.y;
 				
-				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				output.ase_color = input.ase_color;
+				output.ase_texcoord1.xy = input.ase_texcoord.xy;
 				
 				//setting value to unused interpolator channels and avoid initialization warnings
 				output.ase_texcoord1.zw = 0;
@@ -4971,7 +4666,7 @@ Shader "Smoke"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 
-				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * SV78 ) * input.normalOS );
+				float3 vertexValue = ( (  (( _OffsetStrenght * -1.0 ) + ( simplePerlin2D13 - 0.0 ) * ( _OffsetStrenght - ( _OffsetStrenght * -1.0 ) ) / ( 1.0 - 0.0 ) ) * V17 ) * input.normalOS );
 
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					input.positionOS.xyz = vertexValue;
@@ -4994,8 +4689,8 @@ Shader "Smoke"
 				float4 positionOS : INTERNALTESSPOS;
 				half3 normalOS : NORMAL;
 				half4 tangentOS : TANGENT;
-				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
+				float4 ase_color : COLOR;
 
 				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
@@ -5014,8 +4709,8 @@ Shader "Smoke"
 				output.positionOS = input.positionOS;
 				output.normalOS = input.normalOS;
 				output.tangentOS = input.tangentOS;
-				output.ase_color = input.ase_color;
 				output.ase_texcoord = input.ase_texcoord;
+				output.ase_color = input.ase_color;
 				return output;
 			}
 
@@ -5055,8 +4750,8 @@ Shader "Smoke"
 				output.positionOS = patch[0].positionOS * bary.x + patch[1].positionOS * bary.y + patch[2].positionOS * bary.z;
 				output.normalOS = patch[0].normalOS * bary.x + patch[1].normalOS * bary.y + patch[2].normalOS * bary.z;
 				output.tangentOS = patch[0].tangentOS * bary.x + patch[1].tangentOS * bary.y + patch[2].tangentOS * bary.z;
-				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				output.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
+				output.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				#if defined(ASE_PHONG_TESSELLATION)
 				float3 pp[3];
 				for (int i = 0; i < 3; ++i)
@@ -5088,31 +4783,48 @@ Shader "Smoke"
 				float4 ScreenPosNorm = float4( GetNormalizedScreenSpaceUV( input.positionCS ), input.positionCS.zw );
 				float4 ClipPos = ComputeClipSpacePosition( ScreenPosNorm.xy, input.positionCS.z ) * input.positionCS.w;
 
-				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
-				float2 SUV74 = ( float2( 3,1 ) * ( float2( -0.5,0 ) + texCoord14 ) );
-				float2 break110 = SUV74;
-				#ifdef _USEVERTEXCOLOR_ON
-				float staticSwitch53 = input.ase_color.r;
+				float staticSwitch179 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch179 = input.ase_color.r;
+				}
 				#else
-				float staticSwitch53 = _WimdSpid;
+				{
+					staticSwitch179 = _HighMask;
+				}
 				#endif
-				float mulTime23 = _TimeParameters.x * ( staticSwitch53 * -1.0 );
+				float2 texCoord14 = input.ase_texcoord1.xy * float2( 1,1 ) + float2( 0,0 );
+				float V17 = texCoord14.y;
+				float staticSwitch178 = ( float )0;
+				#ifdef _VERTEXCOLOR_ON
+				{
+					staticSwitch178 = input.ase_color.g;
+				}
+				#else
+				{
+					staticSwitch178 = _LowMask;
+				}
+				#endif
+				float clampResult164 = clamp( ( (  (-1.0 + ( staticSwitch179 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) + ( 1.0 - V17 ) ) * ( V17 +  (-1.0 + ( staticSwitch178 - 0.0 ) * ( 0.0 - -1.0 ) / ( 1.0 - 0.0 ) ) ) ) , 0.0 , 1.0 );
+				float U16 = texCoord14.x;
+				float clampResult127 = clamp( ( U16 + -0.5 ) , 0.0 , 1.0 );
+				float clampResult128 = clamp( ( ( 1.0 - U16 ) + -0.5 ) , 0.0 , 1.0 );
+				float mulTime23 = _TimeParameters.x * ( _WimdSpid * -1.0 );
+				float time149 = mulTime23;
+				float2 voronoiSmoothId149 = 0;
+				float2 SUV74 = ( float2( 3,0.5 ) * ( float2( -0.5,0 ) + texCoord14 ) );
+				float2 break110 = SUV74;
 				float2 appendResult113 = (float2(( break110.x + 0.0 ) , ( break110.y + mulTime23 )));
-				float simpleNoise63 = SimpleNoise( appendResult113*20.0 );
-				simpleNoise63 = simpleNoise63*2 - 1;
-				float time54 = 1.0;
-				float2 voronoiSmoothId54 = 0;
-				float simpleNoise116 = SimpleNoise( appendResult113*( 20.0 * 0.5 ) );
-				simpleNoise116 = simpleNoise116*2 - 1;
-				float2 appendResult64 = (float2(simpleNoise116 , simpleNoise116));
-				float2 coords54 = appendResult64 * 6.09;
-				float2 id54 = 0;
-				float2 uv54 = 0;
-				float voroi54 = voronoi54( coords54, time54, id54, uv54, 0, voronoiSmoothId54 );
-				float clampResult92 = clamp( ( simpleNoise63 + voroi54 ) , 0.0 , 1.0 );
+				float2 coords149 = appendResult113 * ( 43.1 * 0.33 );
+				float2 id149 = 0;
+				float2 uv149 = 0;
+				float voroi149 = voronoi149( coords149, time149, id149, uv149, 0, voronoiSmoothId149 );
+				float clampResult92 = clamp( voroi149 , 0.0 , 1.0 );
+				float temp_output_158_0 = (  (0.0 + ( clampResult164 - 0.0 ) * ( 1.0 - 0.0 ) / ( 0.14 - 0.0 ) ) * (  (0.0 + ( ( 1.0 - ( clampResult127 + clampResult128 ) ) - 0.975 ) * ( 1.0 - 0.0 ) / ( 1.0 - 0.975 ) ) * clampResult92 ) );
+				float clampResult182 = clamp( temp_output_158_0 , 0.0 , 1.0 );
 				
 
-				surfaceDescription.Alpha = clampResult92;
+				surfaceDescription.Alpha = clampResult182;
 				#if defined( _ALPHATEST_ON )
 					surfaceDescription.AlphaClipThreshold = _Cutoff;
 				#endif
@@ -5147,138 +4859,173 @@ Shader "Smoke"
 }
 /*ASEBEGIN
 Version=19914
-{"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":14,"pos":[1000,88],"params":["Inherit","True","0","-1","2","","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.Vector2Node, AmplifyShaderEditor","id":68,"pos":[1144,-176],"params":["Inherit","False","Constant","_Vector1","Vector 1","5","0","Create","True","0","0","0","False","0","False","Object","-1","","-0.5,0","0,0","0","3","FLOAT2","0","FLOAT","1","FLOAT","2"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":73,"pos":[1352,-176],"params":["Inherit","True","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.Vector2Node, AmplifyShaderEditor","id":67,"pos":[1392,-312],"params":["Inherit","False","Constant","_Vector0","Vector 0","5","0","Create","True","0","0","0","False","0","False","Object","-1","","3,1","0,0","0","3","FLOAT2","0","FLOAT","1","FLOAT","2"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":72,"pos":[1584,-200],"params":["Inherit","True","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.VertexColorNode, AmplifyShaderEditor","id":51,"pos":[-2416,368],"params":["Inherit","False","0","5","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":24,"pos":[-2632,-256],"params":["Inherit","False","Property","_WimdSpid","WimdSpid","0","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","2","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":74,"pos":[1976,-208],"params":["Inherit","True","SUV","-1","True","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":53,"pos":[-2304,-240],"params":["Inherit","False","Property","_UseVertexColor1","UseVertexColor 1","3","0","Create","True","0","0","0","False","0","False","","0","0","0","True","","Toggle","2","Key0","Key1","Reference","52","True","True","All","False","False","True","9","1","FLOAT","0","False","0","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","4","FLOAT","0","False","5","FLOAT","0","False","6","FLOAT","0","False","7","FLOAT","0","False","8","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.BreakToComponentsNode, AmplifyShaderEditor","id":76,"pos":[2176,-208],"params":["Inherit","False","FLOAT2","1","0","FLOAT2","0,0","False","16","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT","5","FLOAT","6","FLOAT","7","FLOAT","8","FLOAT","9","FLOAT","10","FLOAT","11","FLOAT","12","FLOAT","13","FLOAT","14","FLOAT","15"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":78,"pos":[2288,-160],"params":["Inherit","False","SV","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":33,"pos":[-1984,-240],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-1","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleTimeNode, AmplifyShaderEditor","id":23,"pos":[-1832,-248],"params":["Inherit","False","1","0","FLOAT","1","False","5","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":19,"pos":[-2736,144],"params":["Inherit","False","Property","_WimdStrengh","WimdStrengh","1","0","Create","True","0","0","0","False","0","False","Object","-1","","3.091397","3.091397","0","10","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":18,"pos":[-1824,-80],"params":["Inherit","False","78","SV","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":14,"pos":[2336,64],"params":["Inherit","True","0","-1","2","","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.Vector2Node, AmplifyShaderEditor","id":68,"pos":[2480,-200],"params":["Inherit","False","Constant","_Vector1","Vector 1","5","0","Create","True","0","0","0","False","0","False","Object","-1","","-0.5,0","0,0","0","3","FLOAT2","0","FLOAT","1","FLOAT","2"]}
+{"type":"AmplifyShaderEditor.Vector2Node, AmplifyShaderEditor","id":67,"pos":[2576,-400],"params":["Inherit","False","Constant","_Vector0","Vector 0","5","0","Create","True","0","0","0","False","0","False","Object","-1","","3,0.5","0,0","0","3","FLOAT2","0","FLOAT","1","FLOAT","2"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":73,"pos":[2688,-200],"params":["Inherit","True","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.WireNode, AmplifyShaderEditor","id":120,"pos":[2848,-336],"params":["Inherit","False","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":72,"pos":[2920,-224],"params":["Inherit","True","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":74,"pos":[3312,-232],"params":["Inherit","True","SUV","-1","True","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":16,"pos":[2776,88],"params":["Inherit","False","U","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":24,"pos":[-2256,-240],"params":["Inherit","False","Property","_WimdSpid","WimdSpid","0","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","2","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.BreakToComponentsNode, AmplifyShaderEditor","id":76,"pos":[3512,-232],"params":["Inherit","False","FLOAT2","1","0","FLOAT2","0,0","False","16","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT","5","FLOAT","6","FLOAT","7","FLOAT","8","FLOAT","9","FLOAT","10","FLOAT","11","FLOAT","12","FLOAT","13","FLOAT","14","FLOAT","15"]}
 {"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":108,"pos":[-1967.311,-927.6505],"params":["Inherit","False","74","SUV","1","0","OBJECT","","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":22,"pos":[-1616,-168],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":52,"pos":[-2208,256],"params":["Inherit","False","Property","_UseVertexColor","UseVertexColor","3","0","Create","True","0","0","0","False","0","False","","0","0","0","True","","Toggle","2","Key0","Key1","Create","True","True","All","False","False","True","9","1","FLOAT","0","False","0","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","4","FLOAT","0","False","5","FLOAT","0","False","6","FLOAT","0","False","7","FLOAT","0","False","8","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":17,"pos":[2776,312],"params":["Inherit","False","V","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":122,"pos":[-1800,-1360],"params":["Inherit","True","16","U","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":124,"pos":[-1544,-1232],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":130,"pos":[-1664,-1464],"params":["Inherit","False","Constant","_Float0","Float 0","5","0","Create","True","0","0","0","False","0","False","Object","-1","","-0.5","-0.529","-1","-0.5","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":33,"pos":[-1984,-240],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.VertexColorNode, AmplifyShaderEditor","id":51,"pos":[-1464,-1888],"params":["Inherit","False","0","5","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":177,"pos":[-1616,-1624],"params":["Inherit","False","Property","_LowMask","LowMask","4","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":172,"pos":[-1464,-2112],"params":["Inherit","False","Property","_HighMask","HighMask","5","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":78,"pos":[3624,-184],"params":["Inherit","False","SV","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleTimeNode, AmplifyShaderEditor","id":23,"pos":[-1832,-248],"params":["Inherit","False","1","0","FLOAT","1","False","5","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.BreakToComponentsNode, AmplifyShaderEditor","id":110,"pos":[-1768,-928],"params":["Inherit","False","FLOAT2","1","0","FLOAT2","0,0","False","16","FLOAT","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT","5","FLOAT","6","FLOAT","7","FLOAT","8","FLOAT","9","FLOAT","10","FLOAT","11","FLOAT","12","FLOAT","13","FLOAT","14","FLOAT","15"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":118,"pos":[-1048.397,-616.2982],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0.5","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":123,"pos":[-1360,-1352],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-0.52","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":125,"pos":[-1360,-1232],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-0.52","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":155,"pos":[-880,-1672],"params":["Inherit","False","17","V","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":178,"pos":[-1224,-1744],"params":["Inherit","False","Property","_VertexColor","VertexColor","3","0","Create","True","0","0","0","False","0","False","","0","0","0","True","","Toggle","2","Key0","Key1","Create","True","True","All","False","False","True","9","1","FLOAT","0","False","0","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","4","FLOAT","0","False","5","FLOAT","0","False","6","FLOAT","0","False","7","FLOAT","0","False","8","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.StaticSwitch, AmplifyShaderEditor","id":179,"pos":[-1184,-1896],"params":["Inherit","False","Property","_VertexColor1","VertexColor 1","3","0","Create","True","0","0","0","False","0","False","","0","0","0","True","","Toggle","2","Key0","Key1","Reference","178","True","True","All","False","False","True","9","1","FLOAT","0","False","0","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","4","FLOAT","0","False","5","FLOAT","0","False","6","FLOAT","0","False","7","FLOAT","0","False","8","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":18,"pos":[-1824,-80],"params":["Inherit","False","78","SV","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":112,"pos":[-1464,-816],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":111,"pos":[-1464,-1016],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":117,"pos":[-1216.937,-678.1166],"params":["Inherit","False","Constant","_Float2","Float 2","5","0","Create","True","0","0","0","False","0","False","Object","-1","","43.1","5","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":128,"pos":[-1248,-1232],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":127,"pos":[-1248,-1352],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":156,"pos":[-656,-1672],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":176,"pos":[-1056,-1560],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","-1","False","4","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":181,"pos":[-760,-2008],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","-1","False","4","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":22,"pos":[-1616,-168],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":19,"pos":[-2000,120],"params":["Inherit","False","Property","_WimdStrengh","WimdStrengh","1","0","Create","True","0","0","0","False","0","False","Object","-1","","3.091397","3.091397","0","10","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":113,"pos":[-1208,-896],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.WireNode, AmplifyShaderEditor","id":153,"pos":[-1360,-664],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":126,"pos":[-1064,-1352],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":118,"pos":[-1048,-680],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0.33","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":171,"pos":[-648,-1584],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":180,"pos":[-520,-1808],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":20,"pos":[-1696,120],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","10","False","3","FLOAT","0","False","4","FLOAT","50","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":30,"pos":[-1296,32],"params":["Inherit","False","Property","_OffsetStrenght","OffsetStrenght","2","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","0.5","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":21,"pos":[-1504,-168],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.NoiseGeneratorNode, AmplifyShaderEditor","id":116,"pos":[-808,-608],"params":["Inherit","True","Simple","False","False","2","0","FLOAT2","0,0","False","1","FLOAT","20","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":111,"pos":[-1464,-1016],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":112,"pos":[-1464,-816],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.VoronoiNode, AmplifyShaderEditor","id":149,"pos":[-824,-888],"params":["Inherit","True","0","0","1","3","1","False","1","False","False","False","4","0","FLOAT2","0,0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","0","False","3","FLOAT","0","FLOAT2","1","FLOAT2","2"]}
+{"type":"AmplifyShaderEditor.OneMinusNode, AmplifyShaderEditor","id":144,"pos":[-872,-1352],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":157,"pos":[-384,-1672],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":31,"pos":[-920,-96],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-1","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.NoiseGeneratorNode, AmplifyShaderEditor","id":13,"pos":[-1280,-168],"params":["Inherit","False","Simplex2D","True","False","2","0","FLOAT2","0,0","False","1","FLOAT","1","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":113,"pos":[-1208,-896],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":117,"pos":[-1216.937,-678.1166],"params":["Inherit","False","Constant","_Float2","Float 2","5","0","Create","True","0","0","0","False","0","False","Object","-1","","20","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":64,"pos":[-576,-608],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":92,"pos":[-624,-888],"params":["Inherit","True","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":145,"pos":[-736,-1352],"params":["Inherit","True","5","0","FLOAT","0","False","1","FLOAT","0.975","False","2","FLOAT","1","False","3","FLOAT","0","False","4","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":164,"pos":[-104,-1664],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":29,"pos":[-752,-168],"params":["Inherit","True","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","-1","False","4","FLOAT","1","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.WireNode, AmplifyShaderEditor","id":32,"pos":[-952,160],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.NoiseGeneratorNode, AmplifyShaderEditor","id":63,"pos":[-840,-872],"params":["Inherit","True","Simple","False","False","2","0","FLOAT2","0,0","False","1","FLOAT","20","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.VoronoiNode, AmplifyShaderEditor","id":54,"pos":[-416,-624],"params":["Inherit","True","0","0","1","3","1","False","1","False","False","False","4","0","FLOAT2","0,0","False","1","FLOAT","1","False","2","FLOAT","6.09","False","3","FLOAT","0","False","3","FLOAT","0","FLOAT2","1","FLOAT2","2"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":154,"pos":[-672,96],"params":["Inherit","True","17","V","1","0","OBJECT","","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":148,"pos":[-232,-1096],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":160,"pos":[32,-1536],"params":["Inherit","True","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0.14","False","3","FLOAT","0","False","4","FLOAT","1","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":28,"pos":[-408,-168],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.NormalVertexDataNode, AmplifyShaderEditor","id":34,"pos":[-488,40],"params":["Inherit","False","0","5","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":119,"pos":[-112,-680],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.NormalVertexDataNode, AmplifyShaderEditor","id":34,"pos":[-280,40],"params":["Inherit","False","0","5","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":158,"pos":[176,-1120],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.NoiseGeneratorNode, AmplifyShaderEditor","id":35,"pos":[-1288,328],"params":["Inherit","True","Simplex2D","True","False","2","0","FLOAT2","0,0","False","1","FLOAT","1","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":39,"pos":[-752,328],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","-1","False","4","FLOAT","1","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.WireNode, AmplifyShaderEditor","id":41,"pos":[-1008,216],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.WireNode, AmplifyShaderEditor","id":42,"pos":[-528,280],"params":["Inherit","False","1","0","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":36,"pos":[-1456,352],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0.5","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":38,"pos":[-960,392],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","-1","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":40,"pos":[-480,304],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":46,"pos":[-112,-168],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":46,"pos":[-112,-168],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":57,"pos":[-192,-288],"params":["Inherit","False","Constant","_Float1","Float 1","4","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":16,"pos":[1440,112],"params":["Inherit","False","U","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":17,"pos":[1440,336],"params":["Inherit","False","V","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":77,"pos":[2288,-232],"params":["Inherit","False","SU","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":15,"pos":[1440,48],"params":["Inherit","False","UV","-1","True","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":56,"pos":[-600,-688],"params":["Inherit","False","Constant","_Float0","Float 0","4","0","Create","True","0","0","0","False","0","False","Object","-1","","2","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":59,"pos":[-208,-1112],"params":["Inherit","False","Property","_SmokeColor","SmokeColor","4","0","Create","True","0","0","0","False","0","False","Object","-1","","1,0,0,0","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":58,"pos":[288,-888],"params":["Inherit","True","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
-{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":92,"pos":[96,-680],"params":["Inherit","True","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":77,"pos":[3624,-256],"params":["Inherit","False","SU","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":15,"pos":[2776,24],"params":["Inherit","False","UV","-1","True","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":40,"pos":[-384,304],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":182,"pos":[207.8264,-583.6293],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":1,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ExtraPrePass","0","0","ExtraPrePass","6","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","0","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":3,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ShadowCaster","0","2","ShadowCaster","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","False","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=ShadowCaster","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":4,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","DepthOnly","0","3","DepthOnly","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","True","True","False","False","False","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=DepthOnly","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":5,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","Meta","0","4","Meta","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Meta","False","False","0","","0","0","Standard","0","True","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":6,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","Universal2D","0","5","Universal2D","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=Universal2D","False","False","0","","0","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":6,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","Universal2D","0","5","Universal2D","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","5","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=Universal2D","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":7,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","DepthNormals","0","6","DepthNormals","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","0","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=DepthNormals","False","False","0","","0","0","Standard","0","True","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":8,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","GBuffer","0","7","GBuffer","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalGBuffer","False","True","12","d3d11","gles","metal","vulkan","xboxone","xboxseries","playstation","ps4","ps5","switch","switch2","webgpu","0","","0","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":8,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","GBuffer","0","7","GBuffer","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","5","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalGBuffer","False","True","12","d3d11","gles","metal","vulkan","xboxone","xboxseries","playstation","ps4","ps5","switch","switch2","webgpu","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":9,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","SceneSelectionPass","0","8","SceneSelectionPass","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","2","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=SceneSelectionPass","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":10,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","ScenePickingPass","0","9","ScenePickingPass","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Picking","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":11,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","MotionVectors","0","10","MotionVectors","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","False","False","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=MotionVectors","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":12,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.ShaderGraphLitGUI","0","1","New Amplify Shader","94348b07e5e8bab40bd6c8a1e3df54cd","True","XRMotionVectors","0","11","XRMotionVectors","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","True","1","False","","255","False","","1","False","","7","False","","3","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","False","False","False","False","True","1","LightMode=XRMotionVectors","False","False","0","","0","0","Standard","0","True","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[528,-352],"params":["Float","False","True","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","Smoke","94348b07e5e8bab40bd6c8a1e3df54cd","True","ForwardLit","0","1","ForwardLit","22","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","2","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","2","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","1","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalForward","False","False","0","","0","0","Standard","55","Category","0","0","  Instanced Terrain Normals","1","0","Lighting Model","0","0","Workflow","1","0","Surface","1","639324359138183519","  Keep Alpha","1","639324359010349544","  Refraction Model","0","0","  Blend","1","639324359165134361","  Receive Fog","0","639324359150687214","Two Sided","0","639324330096590634","Alpha Clipping","0","0","  Use Shadow Threshold","0","0","Fragment Normal Space","0","0","Forward Only","0","0","  Keep GBuffer","0","0","Transmission","0","0","  Transmission Shadow","0.5,False,","0","Translucency","0","0","  Translucency Strength","1,False,","0","  Normal Distortion","0.5,False,","0","  Scattering","2,False,","0","  Direct","0.9,False,","0","  Ambient","0.1,False,","0","  Shadow","0.5,False,","0","Cast Shadows","1","0","Receive Shadows","2","0","Specular Highlights","2","0","Environment Reflections","2","0","Screen Space Reflections","2","0","Receive SSAO","1","0","Motion Vectors","0","0","  Additional Motion Vectors","1","0","  Alembic Motion Vectors","0","0","  XR Motion Vectors","0","0","GPU Instancing","1","0","LOD CrossFade","1","0","Built-in Fog","1","0","_FinalColorxAlpha","0","0","Meta Pass","1","0","Override Baked GI","0","0","Extra Pre Pass","0","0","Tessellation","1","639324328021393623","  Phong","0","639324334284615891","  Strength","0.5,False,","0","  Type","2","639324333858102419","  Tess","2,False,","639324332101069539","  Min","10,False,","0","  Max","25,False,","0","  Edge Length","2,False,","639324333877511852","  Max Displacement","25,False,","0","Write Depth","0","0","  Conservative","0","0","Vertex Position","1","0","Debug Display","1","0","Clear Coat","0","0","0","12","False","True","True","True","True","True","True","True","True","True","False","False","False","","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[536,-504],"params":["Float","False","True","-1","3","UnityEditor.ShaderGraphLitGUI","0","15","Smoke","94348b07e5e8bab40bd6c8a1e3df54cd","True","ForwardLit","0","1","ForwardLit","22","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","2","False","","False","False","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","2","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","4","RenderPipeline=UniversalPipeline","RenderType=Transparent=RenderType","Queue=Transparent=Queue=0","UniversalMaterialType=Lit","True","5","True","14","all","0","False","True","1","5","False","","10","False","","1","1","False","","10","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=UniversalForward","False","False","0","","0","0","Standard","55","Category","0","0","  Instanced Terrain Normals","1","0","Lighting Model","0","0","Workflow","1","0","Surface","1","639324359138183519","  Keep Alpha","1","639324359010349544","  Refraction Model","0","0","  Blend","0","639324487105637191","  Receive Fog","0","639324359150687214","Two Sided","0","639324330096590634","Alpha Clipping","0","0","  Use Shadow Threshold","0","0","Fragment Normal Space","0","0","Forward Only","0","0","  Keep GBuffer","0","0","Transmission","0","0","  Transmission Shadow","0.5,False,","0","Translucency","0","0","  Translucency Strength","1,False,","0","  Normal Distortion","0.5,False,","0","  Scattering","2,False,","0","  Direct","0.9,False,","0","  Ambient","0.1,False,","0","  Shadow","0.5,False,","0","Cast Shadows","1","0","Receive Shadows","2","0","Specular Highlights","2","0","Environment Reflections","2","0","Screen Space Reflections","2","0","Receive SSAO","1","0","Motion Vectors","0","0","  Additional Motion Vectors","1","0","  Alembic Motion Vectors","0","0","  XR Motion Vectors","0","0","GPU Instancing","1","0","LOD CrossFade","1","0","Built-in Fog","1","0","_FinalColorxAlpha","0","0","Meta Pass","1","0","Override Baked GI","0","0","Extra Pre Pass","0","0","Tessellation","1","639324328021393623","  Phong","0","639324334284615891","  Strength","0.5,False,","0","  Type","2","639324333858102419","  Tess","2,False,","639324332101069539","  Min","10,False,","0","  Max","25,False,","0","  Edge Length","2,False,","639324333877511852","  Max Displacement","25,False,","0","Write Depth","0","0","  Conservative","0","0","Vertex Position","1","0","Debug Display","1","0","Clear Coat","0","0","0","12","False","True","True","True","True","True","True","True","True","True","False","False","False","","True","0"]}
 {"wire":[73,0,68,0]}
 {"wire":[73,1,14,0]}
-{"wire":[72,0,67,0]}
+{"wire":[120,0,67,0]}
+{"wire":[72,0,120,0]}
 {"wire":[72,1,73,0]}
 {"wire":[74,0,72,0]}
-{"wire":[53,1,24,0]}
-{"wire":[53,0,51,1]}
+{"wire":[16,0,14,1]}
 {"wire":[76,0,74,0]}
+{"wire":[17,0,14,2]}
+{"wire":[124,0,122,0]}
+{"wire":[33,0,24,0]}
 {"wire":[78,0,76,1]}
-{"wire":[33,0,53,0]}
 {"wire":[23,0,33,0]}
-{"wire":[22,0,23,0]}
-{"wire":[22,1,18,0]}
-{"wire":[52,1,19,0]}
-{"wire":[52,0,51,1]}
 {"wire":[110,0,108,0]}
-{"wire":[118,0,117,0]}
-{"wire":[20,0,52,0]}
-{"wire":[21,0,22,0]}
-{"wire":[116,0,113,0]}
-{"wire":[116,1,118,0]}
-{"wire":[111,0,110,0]}
+{"wire":[123,0,122,0]}
+{"wire":[123,1,130,0]}
+{"wire":[125,0,124,0]}
+{"wire":[125,1,130,0]}
+{"wire":[178,1,177,0]}
+{"wire":[178,0,51,2]}
+{"wire":[179,1,172,0]}
+{"wire":[179,0,51,1]}
 {"wire":[112,0,110,1]}
 {"wire":[112,1,23,0]}
+{"wire":[111,0,110,0]}
+{"wire":[128,0,125,0]}
+{"wire":[127,0,123,0]}
+{"wire":[156,0,155,0]}
+{"wire":[176,0,178,0]}
+{"wire":[181,0,179,0]}
+{"wire":[22,0,23,0]}
+{"wire":[22,1,18,0]}
+{"wire":[113,0,111,0]}
+{"wire":[113,1,112,0]}
+{"wire":[153,0,23,0]}
+{"wire":[126,0,127,0]}
+{"wire":[126,1,128,0]}
+{"wire":[118,0,117,0]}
+{"wire":[171,0,155,0]}
+{"wire":[171,1,176,0]}
+{"wire":[180,0,181,0]}
+{"wire":[180,1,156,0]}
+{"wire":[20,0,19,0]}
+{"wire":[21,0,22,0]}
+{"wire":[149,0,113,0]}
+{"wire":[149,1,153,0]}
+{"wire":[149,2,118,0]}
+{"wire":[144,0,126,0]}
+{"wire":[157,0,180,0]}
+{"wire":[157,1,171,0]}
 {"wire":[31,0,30,0]}
 {"wire":[13,0,21,0]}
 {"wire":[13,1,20,0]}
-{"wire":[113,0,111,0]}
-{"wire":[113,1,112,0]}
-{"wire":[64,0,116,0]}
-{"wire":[64,1,116,0]}
+{"wire":[92,0,149,0]}
+{"wire":[145,0,144,0]}
+{"wire":[164,0,157,0]}
 {"wire":[29,0,13,0]}
 {"wire":[29,3,31,0]}
 {"wire":[29,4,30,0]}
-{"wire":[32,0,18,0]}
-{"wire":[63,0,113,0]}
-{"wire":[63,1,117,0]}
-{"wire":[54,0,64,0]}
+{"wire":[148,0,145,0]}
+{"wire":[148,1,92,0]}
+{"wire":[160,0,164,0]}
 {"wire":[28,0,29,0]}
-{"wire":[28,1,32,0]}
-{"wire":[119,0,63,0]}
-{"wire":[119,1,54,0]}
+{"wire":[28,1,154,0]}
+{"wire":[158,0,160,0]}
+{"wire":[158,1,148,0]}
 {"wire":[35,0,21,0]}
 {"wire":[35,1,36,0]}
 {"wire":[39,0,35,0]}
 {"wire":[39,3,38,0]}
 {"wire":[39,4,30,0]}
-{"wire":[41,0,18,0]}
-{"wire":[42,0,41,0]}
 {"wire":[36,0,20,0]}
 {"wire":[38,0,30,0]}
-{"wire":[40,0,42,0]}
-{"wire":[40,1,39,0]}
 {"wire":[46,0,28,0]}
 {"wire":[46,1,34,0]}
-{"wire":[16,0,14,1]}
-{"wire":[17,0,14,2]}
 {"wire":[77,0,76,0]}
 {"wire":[15,0,14,0]}
-{"wire":[58,0,59,5]}
-{"wire":[58,1,92,0]}
-{"wire":[92,0,119,0]}
-{"wire":[2,0,58,0]}
+{"wire":[40,0,154,0]}
+{"wire":[40,1,39,0]}
+{"wire":[182,0,158,0]}
+{"wire":[2,0,158,0]}
 {"wire":[2,4,57,0]}
-{"wire":[2,6,92,0]}
+{"wire":[2,6,182,0]}
 {"wire":[2,8,46,0]}
 ASEEND*/
-//CHKSM=9E2A9C86E9D2DA2C5C184482CA81EADBB616EDAE
+//CHKSM=95DAB3DC86820D40B58FE0E07B024516BF075028
