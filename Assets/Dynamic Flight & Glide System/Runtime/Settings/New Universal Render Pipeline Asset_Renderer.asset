@@ -1,5 +1,25 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-7520379589850351500
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfdbfc7a5f3a64309b1b91450ebf9191, type: 3}
+  m_Name: EdgeFusionRenderFeature
+  m_EditorClassIdentifier: EdgeFusion::EdgeFusion.EdgeFusionRenderFeature
+  m_Active: 1
+  showInSceneView: 1
+  ignorePostProcessingOption: 1
+  ignoreOverlayCameras: 1
+  camerasLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  renderPassEvent: 300
 --- !u!114 &-7247504594898520519
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -47,7 +67,9 @@ MonoBehaviour:
   - {fileID: 6206563265342665332}
   - {fileID: -7247504594898520519}
   - {fileID: 4876863281116535407}
-  m_RendererFeatureMap: b7e84be5d4d2ce0674f2bcf26724225639f60f49f8b06b9b6fda18c15019ae43
+  - {fileID: 970526207874249475}
+  - {fileID: -7520379589850351500}
+  m_RendererFeatureMap: b7e84be5d4d2ce0674f2bcf26724225639f60f49f8b06b9b6fda18c15019ae4303338da97100780d7438df929b3ea297
   xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -102,6 +124,26 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
+--- !u!114 &970526207874249475
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfdbfc7a5f3a64309b1b91450ebf9191, type: 3}
+  m_Name: EdgeFusionRenderFeature
+  m_EditorClassIdentifier: EdgeFusion::EdgeFusion.EdgeFusionRenderFeature
+  m_Active: 1
+  showInSceneView: 1
+  ignorePostProcessingOption: 1
+  ignoreOverlayCameras: 1
+  camerasLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  renderPassEvent: 300
 --- !u!114 &4876863281116535407
 MonoBehaviour:
   m_ObjectHideFlags: 1
