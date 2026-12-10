@@ -5,14 +5,11 @@ Shader  "Impact"
 	Properties
     {
         _IpactMask( "IpactMask", 2D ) = "white" {}
-        _TextureSample0( "Texture Sample 0", 2D ) = "white" {}
         _VoronoiScale( "VoronoiScale", Float ) = 5
         _Seed( "Seed", Float ) = 5
-        _STainRadius( "STainRadius", Range( 0, 1 ) ) = 1
-        [IntRange] _Float0( "Float 0", Range( -1, 1 ) ) = 1
+        _Float0( "Float 0", Range( -1, 1 ) ) = 1
         _TextureSize( "TextureSize", Range( -0.5, 0.5 ) ) = 0
-        _VoronoiIntensity( "VoronoiIntensity", Range( 0, 1 ) ) = 0
-        _Color0( "Color 0", Color ) = ( 0, 0, 0, 0 )
+        _Color0( "Color 0", Color ) = ( 1, 1, 1, 0 )
 
 
         [HideInInspector] _DrawOrder("Draw Order", Range(-50, 50)) = 0
@@ -75,7 +72,7 @@ Shader  "Impact"
 			ZWrite Off
 			ColorMask RGBA
 			ColorMask RGBA 1
-			ColorMask 0 2
+			ColorMask RGBA 2
 
             HLSLPROGRAM
 
@@ -83,6 +80,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
 			#define DECAL_ANGLE_FADE 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -184,11 +182,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -209,8 +205,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -507,19 +501,18 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( PositionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( PositionWS ) , worldNormal );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * worldNormal ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( worldNormal , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
@@ -527,8 +520,8 @@ Shader  "Impact"
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion = 1;
-				surfaceDescription.Smoothness = 0.5;
-				surfaceDescription.MAOSAlpha = 1;
+				surfaceDescription.Smoothness =0.0;
+				surfaceDescription.MAOSAlpha = temp_output_41_0;
 			#endif
 
 				GetSurfaceData(surfaceDescription, angleFadeFactor, surfaceData);
@@ -556,6 +549,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
 			#define DECAL_ANGLE_FADE 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -707,11 +701,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -732,8 +724,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -1157,29 +1147,28 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( PositionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( PositionWS ) , worldNormal );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * worldNormal ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( worldNormal , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
 				SurfaceDescription surfaceDescription = (SurfaceDescription)0;
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion = 1;
-				surfaceDescription.Smoothness = 0.5;
-				surfaceDescription.MAOSAlpha = 1;
+				surfaceDescription.Smoothness = 0.0;
+				surfaceDescription.MAOSAlpha = temp_output_41_0;
 			#endif
 
 			#if defined( _MATERIAL_AFFECTS_EMISSION )
@@ -1235,6 +1224,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
 			#define DECAL_ANGLE_FADE 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -1380,11 +1370,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -1405,8 +1393,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -1823,19 +1809,18 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( PositionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( PositionWS ) , worldNormal );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * worldNormal ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( worldNormal , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
@@ -1843,8 +1828,8 @@ Shader  "Impact"
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion =1;
-				surfaceDescription.Smoothness = 0.5;
-				surfaceDescription.MAOSAlpha = 1;
+				surfaceDescription.Smoothness = 0.0;
+				surfaceDescription.MAOSAlpha = temp_output_41_0;
 			#endif
 
 			#if defined( _MATERIAL_AFFECTS_EMISSION )
@@ -1935,13 +1920,14 @@ Shader  "Impact"
 			ZWrite Off
 			ColorMask RGBA
 			ColorMask RGBA 1
-			ColorMask 0 2
+			ColorMask RGBA 2
 
 			HLSLPROGRAM
 
 			#define _MATERIAL_AFFECTS_ALBEDO 1
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -2062,11 +2048,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -2087,8 +2071,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -2369,19 +2351,18 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( packedInput.positionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( packedInput.positionWS ) , packedInput.normalWS );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * packedInput.normalWS ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( packedInput.normalWS , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
@@ -2389,8 +2370,8 @@ Shader  "Impact"
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion = 1;
-				surfaceDescription.Smoothness = 0.5;
-				surfaceDescription.MAOSAlpha = 1;
+				surfaceDescription.Smoothness = 0.0;
+				surfaceDescription.MAOSAlpha = temp_output_41_0;
 			#endif
 
 				GetSurfaceData(packedInput, surfaceDescription, surfaceData);
@@ -2417,6 +2398,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_ALBEDO 1
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -2591,11 +2573,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -2616,8 +2596,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -3022,19 +3000,18 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( packedInput.positionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( packedInput.positionWS ) , packedInput.normalWS );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * packedInput.normalWS ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( packedInput.normalWS , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
@@ -3042,8 +3019,8 @@ Shader  "Impact"
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion = 1;
-				surfaceDescription.Smoothness = 0.5;
-				surfaceDescription.MAOSAlpha = 1;
+				surfaceDescription.Smoothness = 0.0;
+				surfaceDescription.MAOSAlpha = temp_output_41_0;
 			#endif
 
 			#if defined( _MATERIAL_AFFECTS_EMISSION )
@@ -3096,6 +3073,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_ALBEDO 1
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -3270,11 +3248,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -3295,8 +3271,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -3704,19 +3678,18 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float temp_output_51_0 = ( _VoronoiIntensity * voroi10 );
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float4 tex2DNode9 = SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 );
+				float temp_output_41_0 = ( voroi10 * tex2DNode9.r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 				float3 temp_output_111_0_g3 = ddx( packedInput.positionWS );
 				float3 temp_output_113_0_g3 = cross( ddy( packedInput.positionWS ) , packedInput.normalWS );
 				float dotResult115_g3 = dot( temp_output_111_0_g3 , temp_output_113_0_g3 );
-				float temp_output_20_0_g3 = ( temp_output_51_0 * temp_output_41_0 );
+				float temp_output_20_0_g3 = tex2DNode9.r;
 				float3 normalizeResult130_g3 = normalize( ( ( abs( dotResult115_g3 ) * packedInput.normalWS ) - ( _Float0 * float3( 0.05,0.05,0.05 ) * sign( dotResult115_g3 ) * ( ( ddx( temp_output_20_0_g3 ) * temp_output_113_0_g3 ) + ( ddy( temp_output_20_0_g3 ) * cross( packedInput.normalWS , temp_output_111_0_g3 ) ) ) ) ) );
 				
 
-				surfaceDescription.BaseColor = ( ( _Color0.rgb * temp_output_51_0 ) * temp_output_41_0 );
+				surfaceDescription.BaseColor = ( _Color0.rgb * clampResult58 );
 				surfaceDescription.Alpha = temp_output_41_0;
 				surfaceDescription.NormalTS = normalizeResult130_g3;
 				surfaceDescription.NormalAlpha = temp_output_41_0;
@@ -3724,7 +3697,7 @@ Shader  "Impact"
 			#if defined( _MATERIAL_AFFECTS_MAOS )
 				surfaceDescription.Metallic = 0;
 				surfaceDescription.Occlusion = 1;
-				surfaceDescription.Smoothness = 0.5;
+				surfaceDescription.Smoothness = 0.0;
 				surfaceDescription.MAOSAlpha = 1;
 			#endif
 
@@ -3815,6 +3788,7 @@ Shader  "Impact"
 			#define _MATERIAL_AFFECTS_ALBEDO 1
 			#define _MATERIAL_AFFECTS_NORMAL 1
 			#define _MATERIAL_AFFECTS_NORMAL_BLEND 1
+			#define  _MATERIAL_AFFECTS_MAOS 1
 			#define ASE_VERSION 19914
 			#define ASE_SRP_VERSION 170500
 			#define ASE_USING_SAMPLING_MACROS 1
@@ -3885,11 +3859,9 @@ Shader  "Impact"
 
             CBUFFER_START(UnityPerMaterial)
 			float4 _Color0;
-			float _VoronoiIntensity;
 			float _VoronoiScale;
 			float _Seed;
 			float _TextureSize;
-			float _STainRadius;
 			float _Float0;
 			float _DrawOrder;
 			float _DecalMeshBiasType;
@@ -3910,8 +3882,6 @@ Shader  "Impact"
 				int _PassValue;
             #endif
 
-			TEXTURE2D(_TextureSample0);
-			SAMPLER(sampler_TextureSample0);
 			TEXTURE2D(_IpactMask);
 			SAMPLER(sampler_IpactMask);
 
@@ -4050,12 +4020,11 @@ Shader  "Impact"
 					fade10 *= 0.5;
 				}//Voronoi10
 				voroi10 /= rest10;
-				float4 tex2DNode16 = SAMPLE_TEXTURE2D( _TextureSample0, sampler_TextureSample0, UV26 );
-				float temp_output_42_0 =  (0.0 + ( _STainRadius - 0.0 ) * ( 100.0 - 0.0 ) / ( 1.0 - 0.0 ) );
-				float temp_output_41_0 = ( tex2DNode16.r * ( ( tex2DNode16.r * ( temp_output_42_0 * 0.5 ) ) + ( SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r * temp_output_42_0 ) ) );
+				float temp_output_41_0 = ( voroi10 * SAMPLE_TEXTURE2D( _IpactMask, sampler_IpactMask, UV26 ).r );
+				float clampResult58 = clamp( ( 10.0 * temp_output_41_0 ) , 0.0 , 1.0 );
 				
 
-				float3 BaseColor = ( ( _Color0.rgb * ( _VoronoiIntensity * voroi10 ) ) * temp_output_41_0 );
+				float3 BaseColor = ( _Color0.rgb * clampResult58 );
 
 				outColor = unity_SelectionID;
 			}
@@ -4073,46 +4042,42 @@ Shader  "Impact"
 }
 /*ASEBEGIN
 Version=19914
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":48,"pos":[1840,-96],"params":["Inherit","False","Property","_TextureSize","TextureSize","6","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","-0.5","0.5","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":48,"pos":[1840,-96],"params":["Inherit","False","Property","_TextureSize","TextureSize","4","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","-0.5","0.5","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleSubtractOpNode, AmplifyShaderEditor","id":46,"pos":[2096,-192],"params":["Inherit","False","2","2","0","FLOAT","1","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":47,"pos":[2096,24],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0.5","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":44,"pos":[2288,-144],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
 {"type":"AmplifyShaderEditor.DynamicAppendNode, AmplifyShaderEditor","id":45,"pos":[2288,-48],"params":["Inherit","False","FLOAT2","4","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","0","False","3","FLOAT","0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":37,"pos":[-1352,-448],"params":["Inherit","False","Property","_STainRadius","STainRadius","4","0","Create","True","0","0","0","False","0","False","Object","-1","","1","38.59","0","1","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":22,"pos":[2496,-128],"params":["Inherit","False","0","-1","2","","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.TFHCRemapNode, AmplifyShaderEditor","id":42,"pos":[-1024,-440],"params":["Inherit","False","5","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","3","FLOAT","0","False","4","FLOAT","100","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":50,"pos":[-1424.913,169.9334],"params":["Inherit","False","26","UV","1","0","OBJECT","","False","1","FLOAT2","0"]}
 {"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":26,"pos":[2720,-160],"params":["Inherit","False","UV","-1","True","1","0","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":9,"pos":[-1128,88],"params":["Inherit","True","Property","_IpactMask","IpactMask","0","0","Create","True","0","0","0","False","0","False","","-1","3c4974c8c7b595049baebc8e456ebac8","3c4974c8c7b595049baebc8e456ebac8","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":21,"pos":[-1056,-176],"params":["Inherit","False","Property","_VoronoiScale","VoronoiScale","2","0","Create","True","0","0","0","False","0","False","Object","-1","","5","5","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":20,"pos":[-1058.915,-247.0857],"params":["Inherit","False","Property","_Seed","Seed","3","0","Create","True","0","0","0","False","0","False","Object","-1","","5","5","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":21,"pos":[-1056,-176],"params":["Inherit","False","Property","_VoronoiScale","VoronoiScale","1","0","Create","True","0","0","0","False","0","False","Object","-1","","5","5","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":20,"pos":[-1058.915,-247.0857],"params":["Inherit","False","Property","_Seed","Seed","2","0","Create","True","0","0","0","False","0","False","Object","-1","","5","5","0","0","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":49,"pos":[-984,-592],"params":["Inherit","False","26","UV","1","0","OBJECT","","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":43,"pos":[-666.946,-397.923],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0.5","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":52,"pos":[-159.7411,-607.8262],"params":["Inherit","False","Property","_VoronoiIntensity","VoronoiIntensity","7","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":50,"pos":[-1024,168],"params":["Inherit","False","26","UV","1","0","OBJECT","","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":9,"pos":[-728,80],"params":["Inherit","True","Property","_IpactMask","IpactMask","0","0","Create","True","0","0","0","False","0","False","","-1","9a581e42c27c72e489d35c4561d1d1eb","9a581e42c27c72e489d35c4561d1d1eb","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
 {"type":"AmplifyShaderEditor.VoronoiNode, AmplifyShaderEditor","id":10,"pos":[-680,-272],"params":["Inherit","True","0","0","1","3","2","False","1","False","False","False","4","0","FLOAT2","0,0","False","1","FLOAT","16","False","2","FLOAT","8.7","False","3","FLOAT","0","False","3","FLOAT","0","FLOAT2","1","FLOAT2","2"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":36,"pos":[-417.7515,-383.0389],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":40,"pos":[-720,136],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":16,"pos":[-752,-616],"params":["Inherit","True","Property","_TextureSample0","Texture Sample 0","1","0","Create","True","0","0","0","False","0","False","","-1","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":17,"pos":[-504,80],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":51,"pos":[56,-408],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":55,"pos":[-32,-840],"params":["Inherit","False","Property","_Color0","Color 0","8","0","Create","True","0","0","0","False","0","False","Object","-1","","0,0,0,0","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":41,"pos":[40,-184],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":54,"pos":[248,-672],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
-{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":38,"pos":[0,512],"params":["Inherit","True","Normal From Height","-1","","3","1942fe2c5f1a1f94881a33d532e4afeb","0","2","20","FLOAT","0","False","110","FLOAT","1","False","2","FLOAT3","40","FLOAT3","0"]}
-{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":39,"pos":[-368,560],"params":["Inherit","False","Property","_Float0","Float 0","5","1","[IntRange]","Create","True","0","0","0","False","0","False","Object","-1","","1","1","-1","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":41,"pos":[-208,-160],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":57,"pos":[-304,-672],"params":["Inherit","False","Constant","_Float1","Float 1","7","0","Create","True","0","0","0","False","0","False","Object","-1","","10","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":56,"pos":[112,-496],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":55,"pos":[176,-752],"params":["Inherit","False","Property","_Color0","Color 0","6","0","Create","True","0","0","0","False","0","False","Object","-1","","1,1,1,0","0,0,0,0","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
+{"type":"AmplifyShaderEditor.ClampOpNode, AmplifyShaderEditor","id":58,"pos":[312,-496],"params":["Inherit","False","3","0","FLOAT","0","False","1","FLOAT","0","False","2","FLOAT","1","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":51,"pos":[-208,-504],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":27,"pos":[2720,-96],"params":["Inherit","False","U","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":28,"pos":[2720,-32],"params":["Inherit","False","V","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":11,"pos":[424,-376],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":53,"pos":[480,-584],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":0,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DBufferProjector","0","0","DBufferProjector","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","False","False","False","False","True","1","False","","False","False","False","True","True","True","True","True","0","False","","False","True","False","False","False","False","0","False","","False","False","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DBufferProjector","False","True","11","d3d11","metal","vulkan","xboxone","xboxseries","playstation","ps4","ps5","switch","switch2","webgpu","0","","0","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":11,"pos":[120,88],"params":["Inherit","True","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":52,"pos":[-512,-504],"params":["Inherit","False","Property","_VoronoiIntensity","VoronoiIntensity","5","0","Create","True","0","0","0","False","0","False","Object","-1","","1","0","0","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.FunctionNode, AmplifyShaderEditor","id":38,"pos":[496,448],"params":["Inherit","True","Normal From Height","-1","","3","1942fe2c5f1a1f94881a33d532e4afeb","0","2","20","FLOAT","0","False","110","FLOAT","1","False","2","FLOAT3","40","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":39,"pos":[128,496],"params":["Inherit","False","Property","_Float0","Float 0","3","0","Create","True","0","0","0","False","0","False","Object","-1","","1","1","-1","1","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":59,"pos":[500.2184,84.11566],"params":["Inherit","False","Constant","_Float2","Float 2","7","0","Create","True","0","0","0","False","0","False","Object","-1","","0","0","0","0","0","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":54,"pos":[472,-560],"params":["Inherit","True","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":0,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DBufferProjector","0","0","DBufferProjector","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","False","False","False","False","True","1","False","","False","False","False","True","True","True","True","True","0","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DBufferProjector","False","True","11","d3d11","metal","vulkan","xboxone","xboxseries","playstation","ps4","ps5","switch","switch2","webgpu","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":1,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DecalProjectorForwardEmissive","0","1","DecalProjectorForwardEmissive","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","8","5","False","","1","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DecalProjectorForwardEmissive","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":3,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DecalGBufferProjector","0","3","DecalGBufferProjector","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","False","True","1","False","","False","False","False","True","False","False","False","False","0","False","","False","True","True","True","True","False","0","False","","False","True","True","True","True","False","0","False","","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DecalGBufferProjector","False","False","0","","0","0","Standard","0","True","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":4,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DBufferMesh","0","4","DBufferMesh","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","True","False","False","False","False","0","False","","False","False","False","False","False","True","2","False","","True","3","False","","False","False","True","1","LightMode=DBufferMesh","False","False","0","","0","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":4,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DBufferMesh","0","4","DBufferMesh","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","True","2","5","False","","10","False","","1","0","False","","10","False","","False","False","False","False","False","False","False","False","False","False","True","True","True","True","True","0","False","","False","True","True","True","True","True","0","False","","False","False","False","False","False","True","2","False","","True","3","False","","False","False","True","1","LightMode=DBufferMesh","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":5,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DecalMeshForwardEmissive","0","5","DecalMeshForwardEmissive","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","8","5","False","","1","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","True","3","False","","False","False","True","1","LightMode=DecalMeshForwardEmissive","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":6,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DecalScreenSpaceMesh","0","6","DecalScreenSpaceMesh","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","True","3","False","","False","False","True","1","LightMode=DecalScreenSpaceMesh","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":7,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","DecalGBufferMesh","0","7","DecalGBufferMesh","1","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","True","2","5","False","","10","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","True","False","False","False","False","0","False","","False","True","True","True","True","False","0","False","","False","True","True","True","True","False","0","False","","False","False","False","True","2","False","","False","False","False","True","1","LightMode=DecalGBufferMesh","False","False","0","","0","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":8,"pos":[0,0],"params":["Float","False","False","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","1","New Amplify Shader","c2a467ab6d5391a4ea692226d82ffefd","True","ScenePickingPass","0","8","ScenePickingPass","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Picking","False","False","0","","0","0","Standard","0","True","0"]}
-{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[784,-160],"params":["Float","False","True","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","14","Impact","c2a467ab6d5391a4ea692226d82ffefd","True","DecalScreenSpaceProjector","0","2","DecalScreenSpaceProjector","9","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","True","True","4","1","False","","1","False","","4","1","False","","1","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DecalScreenSpaceProjector","False","False","0","","0","0","Standard","7","Affect BaseColor","1","0","Affect Normal","1","0","  Blend","1","0","Affect MAOS","0","0","Affect Emission","0","0","Support LOD CrossFade","0","0","Angle Fade","1","0","0","9","True","False","True","True","True","False","True","True","True","False","","True","0"]}
+{"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[888,-168],"params":["Float","False","True","-1","3","UnityEditor.Rendering.Universal.DecalShaderGraphGUI","0","14","Impact","c2a467ab6d5391a4ea692226d82ffefd","True","DecalScreenSpaceProjector","0","2","DecalScreenSpaceProjector","9","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","5","RenderPipeline=UniversalPipeline","PreviewType=Plane","DisableBatching=LODFading=DisableBatching","ShaderGraphShader=true","ShaderGraphTargetId=UniversalDecalSubTarget","True","3","True","14","all","0","True","True","4","1","False","","1","False","","4","1","False","","1","False","","False","False","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","False","False","False","False","False","False","False","False","True","2","False","","True","2","False","","False","False","True","1","LightMode=DecalScreenSpaceProjector","False","False","0","","0","0","Standard","7","Affect BaseColor","1","0","Affect Normal","1","0","  Blend","1","0","Affect MAOS","1","639324582683090176","Affect Emission","0","0","Support LOD CrossFade","0","0","Angle Fade","1","0","0","9","True","False","True","True","True","False","True","True","True","False","","True","0"]}
 {"wire":[46,1,48,0]}
 {"wire":[47,0,48,0]}
 {"wire":[44,0,46,0]}
@@ -4121,37 +4086,31 @@ Version=19914
 {"wire":[45,1,47,0]}
 {"wire":[22,0,44,0]}
 {"wire":[22,1,45,0]}
-{"wire":[42,0,37,0]}
 {"wire":[26,0,22,0]}
 {"wire":[9,1,50,0]}
-{"wire":[43,0,42,0]}
 {"wire":[10,0,49,0]}
 {"wire":[10,1,20,0]}
 {"wire":[10,2,21,0]}
-{"wire":[36,0,16,1]}
-{"wire":[36,1,43,0]}
-{"wire":[40,0,9,1]}
-{"wire":[40,1,42,0]}
-{"wire":[16,1,49,0]}
-{"wire":[17,0,36,0]}
-{"wire":[17,1,40,0]}
+{"wire":[41,0,10,0]}
+{"wire":[41,1,9,1]}
+{"wire":[56,0,57,0]}
+{"wire":[56,1,41,0]}
+{"wire":[58,0,56,0]}
 {"wire":[51,0,52,0]}
 {"wire":[51,1,10,0]}
-{"wire":[41,0,16,1]}
-{"wire":[41,1,17,0]}
-{"wire":[54,0,55,5]}
-{"wire":[54,1,51,0]}
-{"wire":[38,20,11,0]}
-{"wire":[38,110,39,0]}
 {"wire":[27,0,22,1]}
 {"wire":[28,0,22,2]}
 {"wire":[11,0,51,0]}
 {"wire":[11,1,41,0]}
-{"wire":[53,0,54,0]}
-{"wire":[53,1,41,0]}
-{"wire":[2,0,53,0]}
+{"wire":[38,20,9,1]}
+{"wire":[38,110,39,0]}
+{"wire":[54,0,55,5]}
+{"wire":[54,1,58,0]}
+{"wire":[2,0,54,0]}
 {"wire":[2,1,41,0]}
 {"wire":[2,2,38,0]}
 {"wire":[2,3,41,0]}
+{"wire":[2,6,59,0]}
+{"wire":[2,7,41,0]}
 ASEEND*/
-//CHKSM=D740E1F12D598008C256C33DB716573DFD4C9267
+//CHKSM=51C6633FC268B9746FD4D850B05164809B6AFA33

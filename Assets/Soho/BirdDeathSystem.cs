@@ -23,6 +23,8 @@ public class BirdDeathSystem : MonoBehaviour
     [Tooltip("Effects that play EVERYTIMES. ")]
     public UnityEvent UniversalDeathEffects;
 
+    public UnityEvent OnRespawnEffects;
+
     public void Die()
     {
         bird.StopMovement(deathScreenDuration*2);
@@ -44,6 +46,8 @@ public class BirdDeathSystem : MonoBehaviour
         bird.Respawn(respawnPoint);
 
         yield return new WaitForSeconds(reincarnationWaitTime/2);
+
+        OnRespawnEffects.Invoke();
 
         yield return StartCoroutine(fadeScreen.FadeIn());
     }

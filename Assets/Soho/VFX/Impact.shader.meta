@@ -3,7 +3,7 @@ guid: c29aded648c16e24f9d4ecebba681eff
 ShaderImporter:
   externalObjects: {}
   defaultTextures:
-  - _IpactMask: {fileID: 2800000, guid: 3c4974c8c7b595049baebc8e456ebac8, type: 3}
+  - _IpactMask: {fileID: 2800000, guid: 9a581e42c27c72e489d35c4561d1d1eb, type: 3}
   nonModifiableTextures: []
   userData: 
   assetBundleName: 
