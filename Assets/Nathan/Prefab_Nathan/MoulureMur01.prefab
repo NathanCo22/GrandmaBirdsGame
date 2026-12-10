@@ -76,5 +76,89 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a26ebfefe19bf641a9dff4cfbf66b90,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5090694839277927908}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a26ebfefe19bf641a9dff4cfbf66b90,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3894961506589792469}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a26ebfefe19bf641a9dff4cfbf66b90,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 926956722899642318}
   m_SourcePrefab: {fileID: 100100000, guid: 8a26ebfefe19bf641a9dff4cfbf66b90, type: 3}
+--- !u!1 &7573892066697710989 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a26ebfefe19bf641a9dff4cfbf66b90,
+    type: 3}
+  m_PrefabInstance: {fileID: 7339380188224401628}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &5090694839277927908
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7573892066697710989}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.03192407, y: 1.9259559, z: 1.0322895}
+  m_Center: {x: 0.017315581, y: -0.53702176, z: -1.2242976e-16}
+--- !u!65 &3894961506589792469
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7573892066697710989}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.03192407, y: 1.9259559, z: 1.0322895}
+  m_Center: {x: 0.017315581, y: -0.53702176, z: -1.2242976e-16}
+--- !u!114 &926956722899642318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7573892066697710989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ea9f2279b0a504782fe6e3a5e3cbc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yousset.Hazards
+  hazardMode: 0
+  speedThreshold: 10
+  stopDuration: 2
+  onKillTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onStopTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+  onEventZone:
+    m_PersistentCalls:
+      m_Calls: []
