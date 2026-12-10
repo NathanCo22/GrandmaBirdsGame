@@ -3530,7 +3530,7 @@ PrefabInstance:
     - target: {fileID: 3040141907908123446, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3221422322621309433, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -4075,12 +4075,12 @@ PrefabInstance:
     - target: {fileID: 6397740849213708313, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: InitialModule.startSize.scalar
-      value: 0.25
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: 6397740849213708313, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
       propertyPath: InitialModule.startLifetime.scalar
-      value: 0.1
+      value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 6502984492344127904, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -4406,6 +4406,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0.45040262
+      objectReference: {fileID: 0}
+    - target: {fileID: 8463639370479244870, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8487877457768800545, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
