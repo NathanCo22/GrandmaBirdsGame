@@ -45,7 +45,7 @@ Material:
     - _EnvironmentReflections: 1
     - _Float0: 0
     - _MainCellSize: 9.76
-    - _NormalMult: -0.5
+    - _NormalMult: 0.14
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
