@@ -559,7 +559,7 @@ MonoBehaviour:
   UniversalDeathEffects:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 8385238956063276339}
         m_TargetAssemblyTypeName: UnityEngine.ParticleSystem, UnityEngine
         m_MethodName: Play
         m_Mode: 1
@@ -596,6 +596,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 7171992013646156369}
+        m_TargetAssemblyTypeName: UnityEngine.BoxCollider, UnityEngine
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   OnRespawnEffects:
     m_PersistentCalls:
       m_Calls:
@@ -611,9 +623,27 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 7171992013646156369}
+        m_TargetAssemblyTypeName: UnityEngine.BoxCollider, UnityEngine
+        m_MethodName: set_enabled
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
 --- !u!4 &6728933704530916582 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 665641273767575927, guid: 79198459da00e9142a5602efbe628eda,
+    type: 3}
+  m_PrefabInstance: {fileID: 6079064256667891089}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &7171992013646156369 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 4023161456222005184, guid: 79198459da00e9142a5602efbe628eda,
     type: 3}
   m_PrefabInstance: {fileID: 6079064256667891089}
   m_PrefabAsset: {fileID: 0}
@@ -720,6 +750,12 @@ PrefabInstance:
 --- !u!4 &1495227577026302014 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8100478968236021162, guid: a103c0f6dbe57bc44b0886fe717dbb52,
+    type: 3}
+  m_PrefabInstance: {fileID: 7253807216879093140}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &8385238956063276339 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 1221857982079662247, guid: a103c0f6dbe57bc44b0886fe717dbb52,
     type: 3}
   m_PrefabInstance: {fileID: 7253807216879093140}
   m_PrefabAsset: {fileID: 0}
