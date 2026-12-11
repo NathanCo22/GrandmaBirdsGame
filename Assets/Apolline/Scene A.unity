@@ -4476,6 +4476,18 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!114 &347617762 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6298431898183716130, guid: 26f9d700f0f233445865318b0eb3a99f,
+    type: 3}
+  m_PrefabInstance: {fileID: 1333032876}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6271a96fdaa72144841e24ec50f7c90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathCount
 --- !u!43 &363342492
 Mesh:
   m_ObjectHideFlags: 0
@@ -5802,6 +5814,41 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: BirdPrefab
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_Target
+      value: 
+      objectReference: {fileID: 347617762}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_MethodName
+      value: AddDeath
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_TargetAssemblyTypeName
+      value: DeathCount, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5394456135258420929, guid: 76491713765dc9845ade4bce4206bdbc,
+        type: 3}
+      propertyPath: UniversalDeathEffects.m_PersistentCalls.m_Calls.Array.data[4].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 6263655695768923328, guid: 76491713765dc9845ade4bce4206bdbc,
         type: 3}
@@ -13397,6 +13444,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 79326066242790176, guid: 26f9d700f0f233445865318b0eb3a99f,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 20.5
+      objectReference: {fileID: 0}
     - target: {fileID: 3937438917874001401, guid: 26f9d700f0f233445865318b0eb3a99f,
         type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
