@@ -128483,6 +128483,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Verriere
       objectReference: {fileID: 0}
+    - target: {fileID: 6121105776697479508, guid: 2285ca2169f18ff4686e5fd58e35abe5,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
