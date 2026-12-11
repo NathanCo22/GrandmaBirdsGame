@@ -8,6 +8,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 569651528031687046, guid: 8540ce0f08ee4ca43ac40ddec4e11990,
+        type: 3}
+      propertyPath: m_ProvidesContacts
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2691627418309581217, guid: 8540ce0f08ee4ca43ac40ddec4e11990,
         type: 3}
       propertyPath: m_Name
