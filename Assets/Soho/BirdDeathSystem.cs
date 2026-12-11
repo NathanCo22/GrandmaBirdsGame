@@ -27,7 +27,7 @@ public class BirdDeathSystem : MonoBehaviour
 
     public void Die()
     {
-        bird.StopMovement(deathScreenDuration*2);
+        bird.StopMovement(deathScreenDuration + reincarnationWaitTime);
 
         UniversalDeathEffects.Invoke();
 
@@ -43,7 +43,11 @@ public class BirdDeathSystem : MonoBehaviour
 
         yield return new WaitForSeconds(reincarnationWaitTime/2);
 
+        
+
         bird.Respawn(respawnPoint);
+
+        bird.StopMovement(1);
 
         yield return new WaitForSeconds(reincarnationWaitTime/2);
 
