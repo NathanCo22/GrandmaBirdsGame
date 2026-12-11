@@ -332,7 +332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e725baf07381d40e9972f75d7670e54f, type: 3}
   m_Name: EdgeFusion
   m_EditorClassIdentifier: EdgeFusion::EdgeFusion.EdgeFusion
-  active: 1
+  active: 0
   blendLayers:
     m_OverrideState: 1
     m_Value:

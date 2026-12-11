@@ -70,7 +70,7 @@ MonoBehaviour:
   - {fileID: 970526207874249475}
   - {fileID: -7520379589850351500}
   m_RendererFeatureMap: b7e84be5d4d2ce0674f2bcf26724225639f60f49f8b06b9b6fda18c15019ae4303338da97100780d7438df929b3ea297
-  xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
+  xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
   m_PrepassLayerMask:
