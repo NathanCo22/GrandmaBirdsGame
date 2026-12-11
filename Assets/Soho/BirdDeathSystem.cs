@@ -25,6 +25,8 @@ public class BirdDeathSystem : MonoBehaviour
 
     public UnityEvent OnRespawnEffects;
 
+    public UnityEvent OnWin;
+
     public void Die()
     {
         bird.StopMovement(deathScreenDuration + reincarnationWaitTime);
@@ -69,4 +71,14 @@ public class BirdDeathSystem : MonoBehaviour
         }
     }
 
+    public void Win()
+    {
+        StartCoroutine(EndTransition());
+    }
+
+    IEnumerator EndTransition()
+    {
+        OnWin.Invoke();
+        yield return StartCoroutine(fadeScreen.FadeOutEnd());
+    }
 }
