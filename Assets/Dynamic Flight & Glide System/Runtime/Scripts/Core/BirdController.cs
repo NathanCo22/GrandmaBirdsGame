@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
 using UnityEngine.InputSystem;
-using AmplifyShaderEditor;
 
 namespace Yousset
 {
@@ -291,6 +290,7 @@ namespace Yousset
 		public void Respawn(Transform Destination)
 		{
 			transform.position = Destination.position;
+			//yield return StopMovementRoutine(d);
 		}
 
         #region Walking
